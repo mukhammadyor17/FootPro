@@ -1,0 +1,41 @@
+import {
+  Body,
+  Controller,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
+import {
+  CurrentUser,
+  type CurrentUserPayload,
+} from '../../shared/decorators/current-user.decorator';
+import { BookingsService } from './bookings.service';
+import { CreateBookingDto } from './dto/create-booking.dto';
+
+@ApiTags('bookings')
+@Controller('bookings')
+export class BookingsController {
+  constructor(private readonly bookingsService: BookingsService) {}
+
+  @Post()
+  create(@Body() dto: CreateBookingDto) {
+    return this.bookingsService.create(dto);
+  }
+
+  @Patch(':id/confirm')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  confirm(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.bookingsService.confirm(user.id, id);
+  }
+
+  @Patch(':id/cancel')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  cancel(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.bookingsService.cancel(user.id, id);
+  }
+}

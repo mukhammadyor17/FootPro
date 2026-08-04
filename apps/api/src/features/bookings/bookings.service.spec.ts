@@ -1,0 +1,199 @@
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
+import { Repository } from 'typeorm';
+import { BookingsService } from './bookings.service';
+import { Booking } from './entities/booking.entity';
+import { BookingStatus } from './entities/booking-status.enum';
+import { FieldsService } from '../fields/fields.service';
+import { StadiumsService } from '../stadiums/stadiums.service';
+import { Field } from '../fields/entities/field.entity';
+import { FieldSurface } from '../fields/entities/field-surface.enum';
+import { Stadium } from '../stadiums/entities/stadium.entity';
+
+describe('BookingsService', () => {
+  let service: BookingsService;
+  let bookingsRepository: {
+    create: jest.Mock;
+    save: jest.Mock;
+    findOneBy: jest.Mock;
+    find: jest.Mock;
+    update: jest.Mock;
+  };
+  let fieldsService: jest.Mocked<Pick<FieldsService, 'findById'>>;
+  let stadiumsService: jest.Mocked<Pick<StadiumsService, 'findByAccountId'>>;
+
+  const field: Field = {
+    id: 'field-1',
+    stadiumId: 'stadium-1',
+    name: 'Field A',
+    surface: FieldSurface.GRASS,
+    capacity: 10,
+    pricePerHour: 150,
+    isActive: true,
+    createdAt: new Date(),
+  };
+
+  const stadium: Stadium = {
+    id: 'stadium-1',
+    accountId: 'account-1',
+    name: 'Test Arena',
+    address: 'Somewhere',
+    createdAt: new Date(),
+  };
+
+  const makeBooking = (overrides: Partial<Booking> = {}): Booking => ({
+    id: 'booking-1',
+    fieldId: 'field-1',
+    customerName: 'Alisher',
+    customerPhone: '+998901234567',
+    startTime: new Date('2026-09-01T18:00:00.000Z'),
+    endTime: new Date('2026-09-01T19:00:00.000Z'),
+    status: BookingStatus.RESERVED,
+    reservedUntil: new Date(Date.now() + 60 * 60 * 1000),
+    price: 150,
+    createdAt: new Date(),
+    ...overrides,
+  });
+
+  beforeEach(() => {
+    bookingsRepository = {
+      create: jest.fn((data) => data as Booking),
+      save: jest.fn((booking) => Promise.resolve(booking as Booking)),
+      findOneBy: jest.fn(),
+      find: jest.fn(),
+      update: jest.fn(),
+    };
+    fieldsService = { findById: jest.fn() };
+    stadiumsService = { findByAccountId: jest.fn() };
+
+    service = new BookingsService(
+      bookingsRepository as unknown as Repository<Booking>,
+      fieldsService as unknown as FieldsService,
+      stadiumsService as unknown as StadiumsService,
+    );
+  });
+
+  describe('create', () => {
+    it('throws NotFoundException when the field does not exist', async () => {
+      fieldsService.findById.mockResolvedValue(null);
+
+      await expect(
+        service.create({
+          fieldId: 'missing',
+          customerName: 'Alisher',
+          customerPhone: '+998901234567',
+          startTime: '2026-09-01T18:00:00.000Z',
+        }),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('throws NotFoundException when the field is inactive', async () => {
+      fieldsService.findById.mockResolvedValue({ ...field, isActive: false });
+
+      await expect(
+        service.create({
+          fieldId: field.id,
+          customerName: 'Alisher',
+          customerPhone: '+998901234567',
+          startTime: '2026-09-01T18:00:00.000Z',
+        }),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('computes endTime, reservedUntil and price from the field', async () => {
+      fieldsService.findById.mockResolvedValue(field);
+
+      const result = await service.create({
+        fieldId: field.id,
+        customerName: 'Alisher',
+        customerPhone: '+998901234567',
+        startTime: '2026-09-01T18:00:00.000Z',
+      });
+
+      expect(result.status).toBe(BookingStatus.RESERVED);
+      expect(result.price).toBe(field.pricePerHour);
+      expect(result.endTime.getTime() - result.startTime.getTime()).toBe(
+        60 * 60 * 1000,
+      );
+      expect(result.reservedUntil.getTime() - Date.now()).toBeGreaterThan(
+        59 * 60 * 1000,
+      );
+    });
+  });
+
+  describe('confirm', () => {
+    it('throws NotFoundException when the booking does not belong to the caller', async () => {
+      const booking = makeBooking();
+      bookingsRepository.findOneBy.mockResolvedValue(booking);
+      fieldsService.findById.mockResolvedValue(field);
+      stadiumsService.findByAccountId.mockResolvedValue({
+        ...stadium,
+        id: 'someone-elses-stadium',
+      });
+
+      await expect(
+        service.confirm('other-account', booking.id),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('throws ConflictException when the booking is not reserved', async () => {
+      const booking = makeBooking({ status: BookingStatus.CANCELLED });
+      bookingsRepository.findOneBy.mockResolvedValue(booking);
+      fieldsService.findById.mockResolvedValue(field);
+      stadiumsService.findByAccountId.mockResolvedValue(stadium);
+
+      await expect(
+        service.confirm(stadium.accountId, booking.id),
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('confirms a reserved booking owned by the caller', async () => {
+      const booking = makeBooking();
+      bookingsRepository.findOneBy.mockResolvedValue(booking);
+      fieldsService.findById.mockResolvedValue(field);
+      stadiumsService.findByAccountId.mockResolvedValue(stadium);
+
+      const result = await service.confirm(stadium.accountId, booking.id);
+
+      expect(result.status).toBe(BookingStatus.CONFIRMED);
+    });
+  });
+
+  describe('cancel', () => {
+    it('throws BadRequestException when the booking is already expired', async () => {
+      const booking = makeBooking({ status: BookingStatus.EXPIRED });
+      bookingsRepository.findOneBy.mockResolvedValue(booking);
+      fieldsService.findById.mockResolvedValue(field);
+      stadiumsService.findByAccountId.mockResolvedValue(stadium);
+
+      await expect(
+        service.cancel(stadium.accountId, booking.id),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('cancels a confirmed booking owned by the caller', async () => {
+      const booking = makeBooking({ status: BookingStatus.CONFIRMED });
+      bookingsRepository.findOneBy.mockResolvedValue(booking);
+      fieldsService.findById.mockResolvedValue(field);
+      stadiumsService.findByAccountId.mockResolvedValue(stadium);
+
+      const result = await service.cancel(stadium.accountId, booking.id);
+
+      expect(result.status).toBe(BookingStatus.CANCELLED);
+    });
+  });
+
+  describe('expireOverdue', () => {
+    it('flips overdue reserved bookings to expired', async () => {
+      await service.expireOverdue();
+
+      expect(bookingsRepository.update).toHaveBeenCalledWith(
+        expect.objectContaining({ status: BookingStatus.RESERVED }),
+        { status: BookingStatus.EXPIRED },
+      );
+    });
+  });
+});
