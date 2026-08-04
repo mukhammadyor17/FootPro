@@ -11,7 +11,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     AccountsModule,
     PassportModule,
     JwtModule.register({
-      secret: process.env.JWT_SECRET ?? 'dev-secret-change-me',
+      secret: process.env.JWT_SECRET!,
       signOptions: { expiresIn: '1d' },
     }),
   ],
