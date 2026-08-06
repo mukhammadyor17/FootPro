@@ -49,19 +49,24 @@ migrations/  — TypeORM миграции
 ## Команды
 
 ```
-npm run start:dev    # backend в dev-режиме (watch)
-npm run build        # nest build
-npm run lint         # eslint --fix по src/apps/libs/test
-npm run format        # prettier --write по src и test
-npm run test          # unit-тесты (jest, rootDir src, *.spec.ts)
-npm run test:watch    # unit-тесты в watch-режиме
-npm run test:cov      # unit-тесты с покрытием
-npm run test:e2e      # e2e (jest, test/*.e2e-spec.ts) — сюда войдёт тест на конфликт двойного бронирования
+npm run start         # backend в dev-режиме (nodemon + ts-node -r tsconfig-paths/register, watch src/)
+npm run build         # nest build
+npm run start:prod    # node dist/main (после build)
+npm run lint          # eslint --fix по src/apps/libs/test
+npm run format         # prettier --write по src и test
+npm run test           # unit-тесты (jest, rootDir src, *.spec.ts)
+npm run test:watch     # unit-тесты в watch-режиме
+npm run test:cov       # unit-тесты с покрытием
+npm run test:e2e       # e2e (jest, test/*.e2e-spec.ts) — включает тест на конфликт двойного бронирования
+npm run migration:generate -- src/migrations/ИмяМиграции   # сгенерировать миграцию из diff entity/БД
+npm run migration:run                                      # накатить миграции
+npm run migration:revert                                   # откатить последнюю миграцию
+npm run db:drop                                             # ⚠️ дропает всю схему БД — только для локальной разработки
 ```
 
 Один тест: `npx jest path/to/file.spec.ts` (unit) или `npx jest --config ./test/jest-e2e.json path/to/file.e2e-spec.ts` (e2e).
 
-`migration:generate`/`migration:run` появятся вместе с настройкой TypeORM (этап 1 в docs/plan.md) — сейчас их нет в `package.json`.
+⚠️ У `migration:generate` путь — это путь+имя файла, а не просто имя. Без префикса `src/migrations/` TypeORM CLI создаст файл в корне проекта (относительно cwd), а не в папке миграций. Всегда: `npm run migration:generate -- src/migrations/Имя`.
 
 ## Конвенции кода
 
