@@ -59,8 +59,8 @@ export class BookingsService {
     return this.bookingsRepository.save(booking);
   }
 
-  async confirm(accountId: string, bookingId: string): Promise<Booking> {
-    const booking = await this.findOwnBooking(accountId, bookingId);
+  async confirm(managerId: string, bookingId: string): Promise<Booking> {
+    const booking = await this.findOwnBooking(managerId, bookingId);
 
     if (booking.status !== BookingStatus.RESERVED) {
       throw new ConflictException('Only reserved bookings can be confirmed');
@@ -70,8 +70,8 @@ export class BookingsService {
     return this.bookingsRepository.save(booking);
   }
 
-  async cancel(accountId: string, bookingId: string): Promise<Booking> {
-    const booking = await this.findOwnBooking(accountId, bookingId);
+  async cancel(managerId: string, bookingId: string): Promise<Booking> {
+    const booking = await this.findOwnBooking(managerId, bookingId);
 
     if (
       booking.status !== BookingStatus.RESERVED &&
@@ -138,7 +138,7 @@ export class BookingsService {
   }
 
   private async findOwnBooking(
-    accountId: string,
+    managerId: string,
     bookingId: string,
   ): Promise<Booking> {
     const booking = await this.bookingsRepository.findOneBy({
@@ -149,7 +149,7 @@ export class BookingsService {
     }
 
     const field = await this.fieldsService.findById(booking.fieldId);
-    const stadium = await this.stadiumsService.findByAccountId(accountId);
+    const stadium = await this.stadiumsService.findByManagerId(managerId);
 
     if (!field || !stadium || field.stadiumId !== stadium.id) {
       throw new NotFoundException('Booking not found');

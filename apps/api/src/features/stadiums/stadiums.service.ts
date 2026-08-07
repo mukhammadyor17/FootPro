@@ -1,13 +1,16 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Stadium } from './entities/stadium.entity';
+import { StadiumStatus } from './entities/stadium-status.enum';
 import { CreateStadiumDto } from './dto/create-stadium.dto';
 import { UpdateStadiumDto } from './dto/update-stadium.dto';
+import { UserRole } from '../../shared/enums/user-role.enum';
 
 @Injectable()
 export class StadiumsService {
@@ -16,37 +19,95 @@ export class StadiumsService {
     private readonly stadiumsRepository: Repository<Stadium>,
   ) {}
 
-  findByAccountId(accountId: string): Promise<Stadium | null> {
-    return this.stadiumsRepository.findOneBy({ accountId });
+  findByManagerId(managerId: string): Promise<Stadium | null> {
+    return this.stadiumsRepository.findOneBy({ managerId });
   }
 
   findById(id: string): Promise<Stadium | null> {
     return this.stadiumsRepository.findOneBy({ id });
   }
 
-  async createForAccount(
-    accountId: string,
+  findApproved(): Promise<Stadium[]> {
+    return this.stadiumsRepository.findBy({ status: StadiumStatus.APPROVED });
+  }
+
+  findApprovedById(id: string): Promise<Stadium | null> {
+    return this.stadiumsRepository.findOneBy({
+      id,
+      status: StadiumStatus.APPROVED,
+    });
+  }
+
+  async findByIdForReview(
+    id: string,
+    viewer: { id: string; role: UserRole },
+  ): Promise<Stadium> {
+    const stadium = await this.findById(id);
+    if (!stadium) {
+      throw new NotFoundException('Stadium not found');
+    }
+
+    if (
+      stadium.managerId !== viewer.id &&
+      viewer.role !== UserRole.SUPER_ADMIN
+    ) {
+      throw new ForbiddenException('Not your stadium');
+    }
+
+    return stadium;
+  }
+
+  async createForManager(
+    managerId: string,
     dto: CreateStadiumDto,
   ): Promise<Stadium> {
-    const existing = await this.findByAccountId(accountId);
+    const existing = await this.findByManagerId(managerId);
     if (existing) {
       throw new ConflictException('Account already has a stadium');
     }
 
-    const stadium = this.stadiumsRepository.create({ ...dto, accountId });
+    const stadium = this.stadiumsRepository.create({
+      ...dto,
+      managerId,
+      status: StadiumStatus.PENDING,
+    });
     return this.stadiumsRepository.save(stadium);
   }
 
-  async updateForAccount(
-    accountId: string,
+  async updateForManager(
+    managerId: string,
     dto: UpdateStadiumDto,
   ): Promise<Stadium> {
-    const stadium = await this.findByAccountId(accountId);
+    const stadium = await this.findByManagerId(managerId);
     if (!stadium) {
       throw new NotFoundException('Stadium not found');
     }
 
     Object.assign(stadium, dto);
+    return this.stadiumsRepository.save(stadium);
+  }
+
+  async approve(id: string, approvedById: string): Promise<Stadium> {
+    const stadium = await this.findById(id);
+    if (!stadium) {
+      throw new NotFoundException('Stadium not found');
+    }
+
+    stadium.status = StadiumStatus.APPROVED;
+    stadium.approvedById = approvedById;
+    stadium.approvedAt = new Date();
+    return this.stadiumsRepository.save(stadium);
+  }
+
+  async reject(id: string): Promise<Stadium> {
+    const stadium = await this.findById(id);
+    if (!stadium) {
+      throw new NotFoundException('Stadium not found');
+    }
+
+    stadium.status = StadiumStatus.REJECTED;
+    stadium.approvedById = null;
+    stadium.approvedAt = null;
     return this.stadiumsRepository.save(stadium);
   }
 }

@@ -22,30 +22,30 @@ export class FieldsService {
     return this.fieldsRepository.findBy({ stadiumId, isActive: true });
   }
 
-  private async getOwnStadiumId(accountId: string): Promise<string> {
-    const stadium = await this.stadiumsService.findByAccountId(accountId);
+  private async getOwnStadiumId(managerId: string): Promise<string> {
+    const stadium = await this.stadiumsService.findByManagerId(managerId);
     if (!stadium) {
       throw new NotFoundException('Create a stadium first');
     }
     return stadium.id;
   }
 
-  async findAllForAccount(accountId: string): Promise<Field[]> {
-    const stadiumId = await this.getOwnStadiumId(accountId);
+  async findAllForManager(managerId: string): Promise<Field[]> {
+    const stadiumId = await this.getOwnStadiumId(managerId);
     return this.fieldsRepository.findBy({ stadiumId });
   }
 
-  async create(accountId: string, dto: CreateFieldDto): Promise<Field> {
-    const stadiumId = await this.getOwnStadiumId(accountId);
+  async create(managerId: string, dto: CreateFieldDto): Promise<Field> {
+    const stadiumId = await this.getOwnStadiumId(managerId);
     const field = this.fieldsRepository.create({ ...dto, stadiumId });
     return this.fieldsRepository.save(field);
   }
 
   private async findOwnField(
-    accountId: string,
+    managerId: string,
     fieldId: string,
   ): Promise<Field> {
-    const stadiumId = await this.getOwnStadiumId(accountId);
+    const stadiumId = await this.getOwnStadiumId(managerId);
     const field = await this.fieldsRepository.findOneBy({
       id: fieldId,
       stadiumId,
@@ -57,17 +57,17 @@ export class FieldsService {
   }
 
   async update(
-    accountId: string,
+    managerId: string,
     fieldId: string,
     dto: UpdateFieldDto,
   ): Promise<Field> {
-    const field = await this.findOwnField(accountId, fieldId);
+    const field = await this.findOwnField(managerId, fieldId);
     Object.assign(field, dto);
     return this.fieldsRepository.save(field);
   }
 
-  async remove(accountId: string, fieldId: string): Promise<void> {
-    const field = await this.findOwnField(accountId, fieldId);
+  async remove(managerId: string, fieldId: string): Promise<void> {
+    const field = await this.findOwnField(managerId, fieldId);
     await this.fieldsRepository.remove(field);
   }
 }

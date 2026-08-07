@@ -32,7 +32,7 @@ export class FieldsController {
 
   @Get()
   findAll(@CurrentUser() user: CurrentUserPayload) {
-    return this.fieldsService.findAllForAccount(user.id);
+    return this.fieldsService.findAllForManager(user.id);
   }
 
   @Patch(':id')

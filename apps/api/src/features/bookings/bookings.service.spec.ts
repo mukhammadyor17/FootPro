@@ -12,6 +12,7 @@ import { StadiumsService } from '../stadiums/stadiums.service';
 import { Field } from '../fields/entities/field.entity';
 import { FieldSurface } from '../fields/entities/field-surface.enum';
 import { Stadium } from '../stadiums/entities/stadium.entity';
+import { StadiumStatus } from '../stadiums/entities/stadium-status.enum';
 
 describe('BookingsService', () => {
   let service: BookingsService;
@@ -23,7 +24,7 @@ describe('BookingsService', () => {
     update: jest.Mock;
   };
   let fieldsService: jest.Mocked<Pick<FieldsService, 'findById'>>;
-  let stadiumsService: jest.Mocked<Pick<StadiumsService, 'findByAccountId'>>;
+  let stadiumsService: jest.Mocked<Pick<StadiumsService, 'findByManagerId'>>;
 
   const field: Field = {
     id: 'field-1',
@@ -38,9 +39,12 @@ describe('BookingsService', () => {
 
   const stadium: Stadium = {
     id: 'stadium-1',
-    accountId: 'account-1',
+    managerId: 'manager-1',
     name: 'Test Arena',
     address: 'Somewhere',
+    status: StadiumStatus.APPROVED,
+    approvedById: null,
+    approvedAt: null,
     createdAt: new Date(),
   };
 
@@ -67,7 +71,7 @@ describe('BookingsService', () => {
       update: jest.fn(),
     };
     fieldsService = { findById: jest.fn() };
-    stadiumsService = { findByAccountId: jest.fn() };
+    stadiumsService = { findByManagerId: jest.fn() };
 
     service = new BookingsService(
       bookingsRepository as unknown as Repository<Booking>,
@@ -129,13 +133,13 @@ describe('BookingsService', () => {
       const booking = makeBooking();
       bookingsRepository.findOneBy.mockResolvedValue(booking);
       fieldsService.findById.mockResolvedValue(field);
-      stadiumsService.findByAccountId.mockResolvedValue({
+      stadiumsService.findByManagerId.mockResolvedValue({
         ...stadium,
         id: 'someone-elses-stadium',
       });
 
       await expect(
-        service.confirm('other-account', booking.id),
+        service.confirm('other-manager', booking.id),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
@@ -143,10 +147,10 @@ describe('BookingsService', () => {
       const booking = makeBooking({ status: BookingStatus.CANCELLED });
       bookingsRepository.findOneBy.mockResolvedValue(booking);
       fieldsService.findById.mockResolvedValue(field);
-      stadiumsService.findByAccountId.mockResolvedValue(stadium);
+      stadiumsService.findByManagerId.mockResolvedValue(stadium);
 
       await expect(
-        service.confirm(stadium.accountId, booking.id),
+        service.confirm(stadium.managerId, booking.id),
       ).rejects.toBeInstanceOf(ConflictException);
     });
 
@@ -154,9 +158,9 @@ describe('BookingsService', () => {
       const booking = makeBooking();
       bookingsRepository.findOneBy.mockResolvedValue(booking);
       fieldsService.findById.mockResolvedValue(field);
-      stadiumsService.findByAccountId.mockResolvedValue(stadium);
+      stadiumsService.findByManagerId.mockResolvedValue(stadium);
 
-      const result = await service.confirm(stadium.accountId, booking.id);
+      const result = await service.confirm(stadium.managerId, booking.id);
 
       expect(result.status).toBe(BookingStatus.CONFIRMED);
     });
@@ -167,10 +171,10 @@ describe('BookingsService', () => {
       const booking = makeBooking({ status: BookingStatus.EXPIRED });
       bookingsRepository.findOneBy.mockResolvedValue(booking);
       fieldsService.findById.mockResolvedValue(field);
-      stadiumsService.findByAccountId.mockResolvedValue(stadium);
+      stadiumsService.findByManagerId.mockResolvedValue(stadium);
 
       await expect(
-        service.cancel(stadium.accountId, booking.id),
+        service.cancel(stadium.managerId, booking.id),
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
@@ -178,9 +182,9 @@ describe('BookingsService', () => {
       const booking = makeBooking({ status: BookingStatus.CONFIRMED });
       bookingsRepository.findOneBy.mockResolvedValue(booking);
       fieldsService.findById.mockResolvedValue(field);
-      stadiumsService.findByAccountId.mockResolvedValue(stadium);
+      stadiumsService.findByManagerId.mockResolvedValue(stadium);
 
-      const result = await service.cancel(stadium.accountId, booking.id);
+      const result = await service.cancel(stadium.managerId, booking.id);
 
       expect(result.status).toBe(BookingStatus.CANCELLED);
     });
