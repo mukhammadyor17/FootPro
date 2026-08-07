@@ -5,54 +5,73 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { AccountsService } from '../accounts/accounts.service';
+import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { LoginResponse } from './types/login-response.interface';
 
 const SALT_ROUNDS = 10;
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly accountsService: AccountsService,
+    private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
   ) {}
 
   async register(dto: RegisterDto) {
-    const existing = await this.accountsService.findByEmail(dto.email);
+    const existing = await this.usersService.findByEmail(dto.email);
     if (existing) {
       throw new ConflictException('Account with this email already exists');
     }
 
     const passwordHash = await bcrypt.hash(dto.password, SALT_ROUNDS);
-    const account = await this.accountsService.create(dto.email, passwordHash);
+    const user = await this.usersService.create(
+      dto.email,
+      passwordHash,
+      dto.username,
+    );
 
     return {
-      id: account.id,
-      email: account.email,
-      createdAt: account.createdAt,
+      id: user.id,
+      email: user.email,
+      username: user.username,
+      role: user.role,
+      createdAt: user.createdAt,
     };
   }
 
-  async login(dto: LoginDto) {
-    const account = await this.accountsService.findByEmail(dto.email);
-    if (!account) {
+  async login(dto: LoginDto): Promise<LoginResponse> {
+    const user = await this.usersService.findByEmail(dto.email);
+    if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
     const passwordMatches = await bcrypt.compare(
       dto.password,
-      account.passwordHash,
+      user.passwordHash,
     );
     if (!passwordMatches) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
     const accessToken = await this.jwtService.signAsync({
-      sub: account.id,
-      email: account.email,
+      sub: user.id,
+      email: user.email,
+      username: user.username,
+      role: user.role,
     });
 
-    return { access_token: accessToken };
+    return {
+      access_token: accessToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        username: user.username,
+        role: user.role,
+        isSystem: user.isSystem,
+        createdAt: user.createdAt,
+      },
+    };
   }
 }

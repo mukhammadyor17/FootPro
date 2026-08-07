@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { AccountsModule } from './features/accounts/accounts.module';
+import { UsersModule } from './features/users/users.module';
 import { AuthModule } from './features/auth/auth.module';
 import { StadiumsModule } from './features/stadiums/stadiums.module';
 import { FieldsModule } from './features/fields/fields.module';
@@ -16,7 +16,7 @@ import { config } from '@/core/database/orm.config';
     TypeOrmModule.forRoot(config),
     ScheduleModule.forRoot(),
     HealthModule,
-    AccountsModule,
+    UsersModule,
     AuthModule,
     StadiumsModule,
     FieldsModule,
