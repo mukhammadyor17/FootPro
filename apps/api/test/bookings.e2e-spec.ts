@@ -10,6 +10,7 @@ describe('Bookings (e2e) — double booking conflict', () => {
   let fieldId: string;
 
   const email = `e2e_${Date.now()}@stadium.uz`;
+  const username = `e2e_booking_${Date.now()}`;
   const password = 'secret123';
   const startTime = '2027-01-15T18:00:00.000Z';
 
@@ -27,7 +28,7 @@ describe('Bookings (e2e) — double booking conflict', () => {
 
     await request(app.getHttpServer())
       .post('/auth/register')
-      .send({ email, password });
+      .send({ email, password, username });
 
     const loginResponse = await request(app.getHttpServer())
       .post('/auth/login')
