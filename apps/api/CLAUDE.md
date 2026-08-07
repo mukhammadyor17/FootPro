@@ -20,9 +20,9 @@ SaaS для стадионов: автоматическое бронирова�
 ## Целевая структура backend (src/)
 
 ```
-core/        — конфиг, database module, guard-ы, exception filter (не знает о бизнес-логике)
-shared/      — переиспользуемые DTO/decorators/utils между фичами
-features/    — бизнес-модули: auth, accounts, stadiums, fields, bookings
+core/        — конфиг, database module, guard-ы (включая RolesGuard), exception filter (не знает о бизнес-логике)
+shared/      — переиспользуемые DTO/decorators/enums между фичами (включая UserRole)
+features/    — бизнес-модули: auth, users, stadiums, fields, bookings
 migrations/  — TypeORM миграции
 ```
 
@@ -42,9 +42,18 @@ migrations/  — TypeORM миграции
 - Не менять `status` брони напрямую через repository — только через `BookingsService`, там бизнес-правила переходов
 - Не трогать exclusion constraint (`no_overlapping_bookings`) без отдельной миграции — это единственная защита от двойных броней на уровне БД
 - Constraint покрывает только статусы `reserved` и `confirmed` — `expired`/`cancelled` не блокируют слот
-- Игроки не регистрируются — никаких `User`/`Player` сущностей, только `customer_name` + `customer_phone` в самой брони
-- 1 аккаунт = 1 стадион — не проектировать под мультистадионность без явного запроса
-- Не создавать лишние сущности сверх ERD (`accounts`, `stadiums`, `fields`, `bookings`) без явного обсуждения
+- Игроки не регистрируются — никаких `Player`-сущностей, только `customer_name` + `customer_phone` в самой брони
+- Маркетплейс: много `User` с ролью `stadium_manager`, каждый — 1:1 со своим `Stadium` (`managerId`, unique). Не проектировать обратно под "1 аккаунт = 1 стадион"
+- Не создавать лишние сущности сверх ERD (`users`, `stadiums`, `fields`, `bookings`) без явного обсуждения
+
+## Роли и модерация
+
+- Роли: `super_admin` (ровно один, `isSystem: true`) и `stadium_manager` (много, создаются через `POST /auth/register`)
+- Публичная регистрация не может создать `super_admin` — только сид-скрипт `npm run db:seed:super-admin` (идемпотентный, email/пароль из `SUPER_ADMIN_EMAIL`/`SUPER_ADMIN_PASSWORD`)
+- `User.isSystem` защищает единственного супер-админа от удаления и смены `role`/`isSystem`: проверка в `UsersService` (основная) + DB-триггер `trg_protect_system_user` (страховка, не наоборот)
+- Стадион проходит модерацию: `status: pending → approved | rejected`. Создаёт менеджер (`pending`), одобряет/отклоняет только `super_admin` (`PATCH /stadiums/:id/approve|reject`). Публичный `GET /stadiums`/`GET /stadiums/:id` видят только `approved`
+- Guard-ы применяются в порядке `@UseGuards(JwtAuthGuard, RolesGuard)` — `RolesGuard` читает `request.user.role`, который кладёт `JwtAuthGuard`/`JwtStrategy`, поэтому обязан идти вторым
+- Разделение проверок: роль (может ли вызывающий вообще делать это действие) — на уровне `RolesGuard`/`@Roles()`; владение конкретной записью (это его стадион или нет) — на уровне сервиса, не guard'а
 
 ## Команды
 
@@ -62,6 +71,7 @@ npm run migration:generate -- src/migrations/ИмяМиграции   # сген
 npm run migration:run                                      # накатить миграции
 npm run migration:revert                                   # откатить последнюю миграцию
 npm run db:drop                                             # ⚠️ дропает всю схему БД — только для локальной разработки
+npm run db:seed:super-admin                                 # идемпотентный сид супер-админа (SUPER_ADMIN_EMAIL/PASSWORD из env)
 ```
 
 Один тест: `npx jest path/to/file.spec.ts` (unit) или `npx jest --config ./test/jest-e2e.json path/to/file.e2e-spec.ts` (e2e).
