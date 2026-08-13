@@ -1,10 +1,10 @@
 import {
   Column,
-  CreateDateColumn,
   Entity,
+  CreateDateColumn,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { UserRole } from '../../../shared/enums/user-role.enum';
+import { UserRole } from '@/shared/enums/user-role.enum';
 
 @Entity('users')
 export class User {

@@ -1,12 +1,12 @@
 import {
   Body,
-  Controller,
   Get,
-  NotFoundException,
+  Post,
   Param,
   Patch,
-  Post,
+  Controller,
   UseGuards,
+  NotFoundException,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
