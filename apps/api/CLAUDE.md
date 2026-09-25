@@ -9,12 +9,12 @@ SaaS для стадионов: автоматическое бронирова�
 
 ## Текущее состояние
 
-Проект на самом старте: в `src/` пока только дефолтный Nest-скелет (`AppModule`/`AppController`/`AppService`), один коммит в истории. TypeORM, entities, миграции и фичи из структуры ниже **ещё не реализованы** — они описаны заранее как целевая архитектура, чтобы новый код сразу ложился правильно. Перед тем как предполагать, что что-то уже существует (entity, guard, cron, миграция), проверь `src/` — скорее всего, это следующий шаг, а не текущий код.
+Реализованы: auth (JWT), users с ролями, stadiums с модерацией, fields, bookings (+ cron просрочки), публичный каталог (`features/catalog`), миграции. Перед тем как предполагать, что что-то существует, проверь `src/`.
 
 ## Стек
 
 - Backend: NestJS 11 + TypeORM + PostgreSQL (TypeORM и `pg` ещё не добавлены в зависимости — см. `package.json`)
-- Frontend: Angular (admin + public), React Native (mobile)
+- Frontend: Nuxt 4 — отдельный репозиторий `footpro-front` (публичная часть, кабинет менеджера, админка); React Native (mobile) — позже
 - Общие типы: пакет `footpro-shared` (enum-ы, DTO)
 
 ## Целевая структура backend (src/)
@@ -32,10 +32,27 @@ migrations/  — TypeORM миграции
 ## Ключевая бизнес-логика (bookings)
 
 - Статусы: `reserved → confirmed | expired | cancelled`
-- Бронь создаётся публично (`POST /bookings`) со статусом `reserved` и `reserved_until = now + 1h`
+- Бронь создаётся публично (`POST /bookings`) со статусом `reserved` и `reservedUntil = min(now + 1h, startTime)`
+- `POST /bookings` отклоняет (400) слот в прошлом / уже начавшийся, не с начала часа, вне часов работы (08:00–23:00 по времени стадиона); поле должно быть активным, а стадион — `approved`
 - Подтверждение (`PATCH /bookings/:id/confirm`) — только под JWT guard (админ)
 - Cron (`bookings.cron.ts`) переводит просроченные `reserved` брони в `expired`
 - Цена (`booking.price`) копируется из `field.pricePerHour` в момент создания брони и больше не пересчитывается
+
+## Публичный API для фронта (`features/catalog`, без авторизации)
+
+- `GET /stadiums?district=` — одобренные стадионы: `priceFrom`, `fieldsCount`, `freeToday` (`HH:mm`), `nextFree` в пределах недели
+- `GET /stadiums/:id` — профиль стадиона + активные поля
+- `GET /stadiums/:id/availability?date=YYYY-MM-DD` — все поля за день одним ответом; статус слота `free | reserved | busy | past` считает сервер
+- `GET /bookings/:id` — статус брони для игрока (UUID = токен доступа); просроченная `reserved` отдаётся как `expired` ещё до cron
+- Публичные ответы не содержат `managerId` / `approvedById` / `status` стадиона — только через `toPublicStadium()`
+- `CatalogModule` подключён в `AppModule` последним: его `GET /stadiums/:id` не должен перехватывать `GET /stadiums/me`
+- Своих сущностей у каталога нет — он собирает данные через `StadiumsService` / `FieldsService` / `BookingsService`
+
+## Время и локаль
+
+- Стадионы в Шымкенте (Казахстан): единый пояс **Asia/Almaty, UTC+5, без DST** — хелперы в `shared/utils/stadium-time.ts`
+- В БД `timestamptz`; локальные `YYYY-MM-DD` / `HH:mm` появляются только на границе публичного API
+- Телефон стадиона хранится цифрами `7XXXXXXXXXX`; цены — в тенге
 
 ## Правила, которые нельзя нарушать
 

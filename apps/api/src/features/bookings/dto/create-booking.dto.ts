@@ -12,12 +12,12 @@ export class CreateBookingDto {
   @IsUUID()
   fieldId: string;
 
-  @ApiProperty({ example: 'Alisher' })
+  @ApiProperty({ example: 'Ержан' })
   @IsString()
   @MinLength(2)
   customerName: string;
 
-  @ApiProperty({ example: '+998901234567' })
+  @ApiProperty({ example: '+77011234567' })
   @IsString()
   @Matches(/^\+?\d{7,15}$/, {
     message: 'customerPhone must be a valid phone number',
@@ -25,8 +25,8 @@ export class CreateBookingDto {
   customerPhone: string;
 
   @ApiProperty({
-    description: 'Начало часового слота (ISO 8601)',
-    example: '2026-08-10T18:00:00.000Z',
+    description: 'Начало часового слота (ISO 8601). 13:00Z = 18:00 по Шымкенту',
+    example: '2026-08-10T13:00:00.000Z',
   })
   @IsISO8601()
   startTime: string;
