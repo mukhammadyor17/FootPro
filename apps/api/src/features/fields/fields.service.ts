@@ -18,8 +18,31 @@ export class FieldsService {
     return this.fieldsRepository.findOneBy({ id: fieldId });
   }
 
-  findActiveByStadiumId(stadiumId: string): Promise<Field[]> {
+  /** Публичный список полей — только у одобренного стадиона. */
+  async findActiveByStadiumId(stadiumId: string): Promise<Field[]> {
+    const stadium = await this.stadiumsService.findApprovedById(stadiumId);
+    if (!stadium) {
+      throw new NotFoundException('Stadium not found');
+    }
     return this.fieldsRepository.findBy({ stadiumId, isActive: true });
+  }
+
+  /**
+   * Поле, доступное публично: активное и принадлежит одобренному стадиону.
+   * Для стадионов на модерации/отклонённых возвращает null.
+   */
+  async findPublicById(fieldId: string): Promise<Field | null> {
+    const field = await this.fieldsRepository.findOneBy({
+      id: fieldId,
+      isActive: true,
+    });
+    if (!field) {
+      return null;
+    }
+    const stadium = await this.stadiumsService.findApprovedById(
+      field.stadiumId,
+    );
+    return stadium ? field : null;
   }
 
   private async getOwnStadiumId(managerId: string): Promise<string> {

@@ -36,8 +36,8 @@ export class BookingsService {
   ) {}
 
   async create(dto: CreateBookingDto): Promise<Booking> {
-    const field = await this.fieldsService.findById(dto.fieldId);
-    if (!field || !field.isActive) {
+    const field = await this.fieldsService.findPublicById(dto.fieldId);
+    if (!field) {
       throw new NotFoundException('Field not found');
     }
 
@@ -87,8 +87,8 @@ export class BookingsService {
   }
 
   async getSchedule(fieldId: string, date: string): Promise<ScheduleSlot[]> {
-    const field = await this.fieldsService.findById(fieldId);
-    if (!field || !field.isActive) {
+    const field = await this.fieldsService.findPublicById(fieldId);
+    if (!field) {
       throw new NotFoundException('Field not found');
     }
 

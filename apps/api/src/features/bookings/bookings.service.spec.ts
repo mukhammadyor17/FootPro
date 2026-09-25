@@ -23,7 +23,9 @@ describe('BookingsService', () => {
     find: jest.Mock;
     update: jest.Mock;
   };
-  let fieldsService: jest.Mocked<Pick<FieldsService, 'findById'>>;
+  let fieldsService: jest.Mocked<
+    Pick<FieldsService, 'findById' | 'findPublicById'>
+  >;
   let stadiumsService: jest.Mocked<Pick<StadiumsService, 'findByManagerId'>>;
 
   const field: Field = {
@@ -70,7 +72,7 @@ describe('BookingsService', () => {
       find: jest.fn(),
       update: jest.fn(),
     };
-    fieldsService = { findById: jest.fn() };
+    fieldsService = { findById: jest.fn(), findPublicById: jest.fn() };
     stadiumsService = { findByManagerId: jest.fn() };
 
     service = new BookingsService(
@@ -81,8 +83,9 @@ describe('BookingsService', () => {
   });
 
   describe('create', () => {
-    it('throws NotFoundException when the field does not exist', async () => {
-      fieldsService.findById.mockResolvedValue(null);
+    it('throws NotFoundException when the field is not publicly bookable', async () => {
+      // Нет поля, поле неактивно или стадион не одобрен — findPublicById вернёт null.
+      fieldsService.findPublicById.mockResolvedValue(null);
 
       await expect(
         service.create({
@@ -94,21 +97,8 @@ describe('BookingsService', () => {
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
-    it('throws NotFoundException when the field is inactive', async () => {
-      fieldsService.findById.mockResolvedValue({ ...field, isActive: false });
-
-      await expect(
-        service.create({
-          fieldId: field.id,
-          customerName: 'Alisher',
-          customerPhone: '+998901234567',
-          startTime: '2026-09-01T18:00:00.000Z',
-        }),
-      ).rejects.toBeInstanceOf(NotFoundException);
-    });
-
     it('computes endTime, reservedUntil and price from the field', async () => {
-      fieldsService.findById.mockResolvedValue(field);
+      fieldsService.findPublicById.mockResolvedValue(field);
 
       const result = await service.create({
         fieldId: field.id,
