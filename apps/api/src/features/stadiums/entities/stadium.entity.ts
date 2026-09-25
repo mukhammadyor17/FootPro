@@ -5,6 +5,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { StadiumStatus } from './stadium-status.enum';
+import { StadiumDistrict } from './stadium-district.enum';
 
 @Entity('stadiums')
 export class Stadium {
@@ -19,6 +20,19 @@ export class Stadium {
 
   @Column()
   address: string;
+
+  @Column({ type: 'enum', enum: StadiumDistrict, nullable: true })
+  district: StadiumDistrict | null;
+
+  @Column({ type: 'text', nullable: true })
+  description: string | null;
+
+  /** Только цифры в формате 7XXXXXXXXXX. */
+  @Column({ type: 'varchar', length: 11, nullable: true })
+  phone: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  photoUrl: string | null;
 
   @Column({ type: 'enum', enum: StadiumStatus, default: StadiumStatus.PENDING })
   status: StadiumStatus;
