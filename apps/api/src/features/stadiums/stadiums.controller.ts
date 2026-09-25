@@ -21,6 +21,7 @@ import { UserRole } from '../../shared/enums/user-role.enum';
 import { StadiumsService } from './stadiums.service';
 import { CreateStadiumDto } from './dto/create-stadium.dto';
 import { UpdateStadiumDto } from './dto/update-stadium.dto';
+import { toPublicStadium } from './types/public-stadium.type';
 
 @ApiTags('stadiums')
 @ApiBearerAuth()
@@ -31,8 +32,9 @@ export class StadiumsController {
 
   @Get()
   @Public()
-  findAllApproved() {
-    return this.stadiumsService.findApproved();
+  async findAllApproved() {
+    const stadiums = await this.stadiumsService.findApproved();
+    return stadiums.map(toPublicStadium);
   }
 
   @Post()
@@ -88,11 +90,6 @@ export class StadiumsController {
     if (!stadium) {
       throw new NotFoundException('Stadium not found');
     }
-    return {
-      id: stadium.id,
-      name: stadium.name,
-      address: stadium.address,
-      createdAt: stadium.createdAt,
-    };
+    return toPublicStadium(stadium);
   }
 }
