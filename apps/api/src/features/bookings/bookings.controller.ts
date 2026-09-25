@@ -1,7 +1,9 @@
 import {
   Body,
   Controller,
+  Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   UseGuards,
@@ -23,6 +25,12 @@ export class BookingsController {
   @Post()
   create(@Body() dto: CreateBookingDto) {
     return this.bookingsService.create(dto);
+  }
+
+  /** Публичный статус брони для игрока (ссылка после бронирования). */
+  @Get(':id')
+  findPublic(@Param('id', ParseUUIDPipe) id: string) {
+    return this.bookingsService.getPublicById(id);
   }
 
   @Patch(':id/confirm')

@@ -13,6 +13,7 @@ import { BookingStatus } from './entities/booking-status.enum';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { buildDaySlots, DaySlot } from './day-slots';
 import { Field } from '../fields/entities/field.entity';
+import { PublicBooking } from './types/public-booking.type';
 
 import {
   CLOSE_HOUR,
@@ -67,6 +68,47 @@ export class BookingsService {
     });
 
     return this.bookingsRepository.save(booking);
+  }
+
+  async getPublicById(id: string, now = new Date()): Promise<PublicBooking> {
+    const booking = await this.bookingsRepository.findOneBy({ id });
+    const field = booking
+      ? await this.fieldsService.findById(booking.fieldId)
+      : null;
+    const stadium = field
+      ? await this.stadiumsService.findById(field.stadiumId)
+      : null;
+    if (!booking || !field || !stadium) {
+      throw new NotFoundException('Booking not found');
+    }
+
+    // Cron переводит просрочку раз в минуту; клиенту показываем фактическое состояние сразу.
+    const status =
+      booking.status === BookingStatus.RESERVED &&
+      booking.reservedUntil.getTime() <= now.getTime()
+        ? BookingStatus.EXPIRED
+        : booking.status;
+
+    const start = toStadiumLocal(booking.startTime);
+    return {
+      id: booking.id,
+      status,
+      stadium: {
+        id: stadium.id,
+        name: stadium.name,
+        address: stadium.address,
+        phone: stadium.phone,
+      },
+      field: { id: field.id, name: field.name },
+      date: start.date,
+      start: start.time,
+      end: toStadiumLocal(booking.endTime).time,
+      price: booking.price,
+      customerName: booking.customerName,
+      customerPhone: booking.customerPhone,
+      reservedUntil: booking.reservedUntil,
+      createdAt: booking.createdAt,
+    };
   }
 
   async confirm(managerId: string, bookingId: string): Promise<Booking> {

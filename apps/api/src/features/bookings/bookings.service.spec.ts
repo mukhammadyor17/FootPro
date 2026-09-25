@@ -26,7 +26,9 @@ describe('BookingsService', () => {
   let fieldsService: jest.Mocked<
     Pick<FieldsService, 'findById' | 'findPublicById'>
   >;
-  let stadiumsService: jest.Mocked<Pick<StadiumsService, 'findByManagerId'>>;
+  let stadiumsService: jest.Mocked<
+    Pick<StadiumsService, 'findByManagerId' | 'findById'>
+  >;
 
   const field: Field = {
     id: 'field-1',
@@ -78,7 +80,7 @@ describe('BookingsService', () => {
       update: jest.fn(),
     };
     fieldsService = { findById: jest.fn(), findPublicById: jest.fn() };
-    stadiumsService = { findByManagerId: jest.fn() };
+    stadiumsService = { findByManagerId: jest.fn(), findById: jest.fn() };
 
     service = new BookingsService(
       bookingsRepository as unknown as Repository<Booking>,
@@ -154,6 +156,54 @@ describe('BookingsService', () => {
         BadRequestException,
       );
       expect(bookingsRepository.save).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getPublicById', () => {
+    it('throws NotFoundException for an unknown booking', async () => {
+      bookingsRepository.findOneBy.mockResolvedValue(null);
+
+      await expect(service.getPublicById('missing')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+
+    it('returns local date/time and stadium contacts without internal ids', async () => {
+      bookingsRepository.findOneBy.mockResolvedValue(
+        makeBooking({
+          startTime: new Date('2026-09-26T13:00:00.000Z'),
+          endTime: new Date('2026-09-26T14:00:00.000Z'),
+        }),
+      );
+      fieldsService.findById.mockResolvedValue(field);
+      stadiumsService.findById.mockResolvedValue({
+        ...stadium,
+        phone: '77011234567',
+      });
+
+      const result = await service.getPublicById('booking-1');
+
+      expect(result).toMatchObject({
+        status: BookingStatus.RESERVED,
+        stadium: { name: 'Test Arena', phone: '77011234567' },
+        field: { name: 'Field A' },
+        date: '2026-09-26',
+        start: '18:00',
+        end: '19:00',
+      });
+      expect(result.stadium).not.toHaveProperty('managerId');
+    });
+
+    it('reports an overdue reservation as expired before the cron runs', async () => {
+      bookingsRepository.findOneBy.mockResolvedValue(
+        makeBooking({ reservedUntil: new Date(Date.now() - 1000) }),
+      );
+      fieldsService.findById.mockResolvedValue(field);
+      stadiumsService.findById.mockResolvedValue(stadium);
+
+      const result = await service.getPublicById('booking-1');
+
+      expect(result.status).toBe(BookingStatus.EXPIRED);
     });
   });
 
