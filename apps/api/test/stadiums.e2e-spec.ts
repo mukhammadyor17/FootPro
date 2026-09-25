@@ -135,9 +135,35 @@ describe('Stadiums (e2e) — moderation', () => {
     expect(body.status).toBe('approved');
   });
 
-  it('now lists the stadium publicly', async () => {
+  it('now lists the stadium publicly without moderation fields', async () => {
     const response = await request(app.getHttpServer()).get('/stadiums');
-    const body = response.body as Array<{ id: string }>;
-    expect(body.find((s) => s.id === stadiumId)).toBeDefined();
+    const body = response.body as Array<Record<string, unknown>>;
+    const item = body.find((s) => s.id === stadiumId);
+    expect(item).toBeDefined();
+    expect(item).toMatchObject({ fieldsCount: 0, priceFrom: null });
+    expect(item).not.toHaveProperty('managerId');
+    expect(item).not.toHaveProperty('approvedById');
+    expect(item).not.toHaveProperty('status');
+  });
+
+  it('serves the public profile by id', async () => {
+    const response = await request(app.getHttpServer()).get(
+      `/stadiums/${stadiumId}`,
+    );
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      id: stadiumId,
+      name: 'Moderation Arena',
+      fields: [],
+    });
+    expect(response.body).not.toHaveProperty('managerId');
+  });
+
+  it('keeps GET /stadiums/me routed to the manager endpoint', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/stadiums/me')
+      .set('Authorization', `Bearer ${managerAToken}`);
+    expect(response.status).toBe(200);
+    expect((response.body as { id: string }).id).toBe(stadiumId);
   });
 });
