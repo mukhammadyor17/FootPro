@@ -12,7 +12,6 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
 import { RolesGuard } from '../../core/guards/roles.guard';
 import { Roles } from '../../core/decorators/roles.decorator';
-import { Public } from '../../shared/decorators/public.decorator';
 import {
   CurrentUser,
   type CurrentUserPayload,
@@ -21,21 +20,14 @@ import { UserRole } from '../../shared/enums/user-role.enum';
 import { StadiumsService } from './stadiums.service';
 import { CreateStadiumDto } from './dto/create-stadium.dto';
 import { UpdateStadiumDto } from './dto/update-stadium.dto';
-import { toPublicStadium } from './types/public-stadium.type';
 
+// Публичные GET /stadiums и GET /stadiums/:id — в CatalogController.
 @ApiTags('stadiums')
 @ApiBearerAuth()
 @Controller('stadiums')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class StadiumsController {
   constructor(private readonly stadiumsService: StadiumsService) {}
-
-  @Get()
-  @Public()
-  async findAllApproved() {
-    const stadiums = await this.stadiumsService.findApproved();
-    return stadiums.map(toPublicStadium);
-  }
 
   @Post()
   @Roles(UserRole.STADIUM_MANAGER)
@@ -81,15 +73,5 @@ export class StadiumsController {
     @Param('id') id: string,
   ) {
     return this.stadiumsService.findByIdForReview(id, user);
-  }
-
-  @Get(':id')
-  @Public()
-  async findOne(@Param('id') id: string) {
-    const stadium = await this.stadiumsService.findApprovedById(id);
-    if (!stadium) {
-      throw new NotFoundException('Stadium not found');
-    }
-    return toPublicStadium(stadium);
   }
 }

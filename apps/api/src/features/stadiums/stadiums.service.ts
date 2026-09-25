@@ -8,6 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Stadium } from './entities/stadium.entity';
 import { StadiumStatus } from './entities/stadium-status.enum';
+import { StadiumDistrict } from './entities/stadium-district.enum';
 import { CreateStadiumDto } from './dto/create-stadium.dto';
 import { UpdateStadiumDto } from './dto/update-stadium.dto';
 import { UserRole } from '../../shared/enums/user-role.enum';
@@ -27,8 +28,14 @@ export class StadiumsService {
     return this.stadiumsRepository.findOneBy({ id });
   }
 
-  findApproved(): Promise<Stadium[]> {
-    return this.stadiumsRepository.findBy({ status: StadiumStatus.APPROVED });
+  findApproved(district?: StadiumDistrict): Promise<Stadium[]> {
+    return this.stadiumsRepository.find({
+      where: {
+        status: StadiumStatus.APPROVED,
+        ...(district ? { district } : {}),
+      },
+      order: { name: 'ASC' },
+    });
   }
 
   findApprovedById(id: string): Promise<Stadium | null> {

@@ -5,18 +5,22 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Between, In, LessThan, Repository } from 'typeorm';
+import { Between, In, LessThan, MoreThan, Repository } from 'typeorm';
 import { FieldsService } from '../fields/fields.service';
 import { StadiumsService } from '../stadiums/stadiums.service';
 import { Booking } from './entities/booking.entity';
 import { BookingStatus } from './entities/booking-status.enum';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { buildDaySlots, DaySlot } from './day-slots';
+import { Field } from '../fields/entities/field.entity';
 
 import {
   CLOSE_HOUR,
   OPEN_HOUR,
   SLOT_DURATION_MS,
   STADIUM_UTC_OFFSET,
+  addDays,
+  stadiumDateTime,
   toStadiumLocal,
 } from '../../shared/utils/stadium-time';
 
@@ -131,6 +135,50 @@ export class BookingsService {
     }
 
     return slots;
+  }
+
+  /**
+   * Сетка слотов по нескольким полям и дням — один запрос к БД.
+   * Результат: date → fieldId → слоты.
+   */
+  async getAvailability(
+    fields: Pick<Field, 'id' | 'pricePerHour'>[],
+    dates: string[],
+    now = new Date(),
+  ): Promise<Map<string, Map<string, DaySlot[]>>> {
+    const result = new Map<string, Map<string, DaySlot[]>>();
+    if (!dates.length) {
+      return result;
+    }
+
+    const sorted = [...dates].sort();
+    const bookings = fields.length
+      ? await this.bookingsRepository.find({
+          where: {
+            fieldId: In(fields.map((f) => f.id)),
+            status: In([BookingStatus.RESERVED, BookingStatus.CONFIRMED]),
+            startTime: LessThan(stadiumDateTime(addDays(sorted.at(-1)!, 1))),
+            endTime: MoreThan(stadiumDateTime(sorted[0])),
+          },
+        })
+      : [];
+
+    for (const date of sorted) {
+      const byField = new Map<string, DaySlot[]>();
+      for (const field of fields) {
+        byField.set(
+          field.id,
+          buildDaySlots(
+            date,
+            field.pricePerHour,
+            bookings.filter((b) => b.fieldId === field.id),
+            now,
+          ),
+        );
+      }
+      result.set(date, byField);
+    }
+    return result;
   }
 
   async expireOverdue(): Promise<void> {

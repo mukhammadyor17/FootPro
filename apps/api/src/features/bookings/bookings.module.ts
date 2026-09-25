@@ -12,5 +12,6 @@ import { BookingsCron } from './bookings.cron';
   imports: [TypeOrmModule.forFeature([Booking]), FieldsModule, StadiumsModule],
   controllers: [BookingsController, FieldScheduleController],
   providers: [BookingsService, BookingsCron],
+  exports: [BookingsService],
 })
 export class BookingsModule {}

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { StadiumsService } from '../stadiums/stadiums.service';
 import { Field } from './entities/field.entity';
 import { CreateFieldDto } from './dto/create-field.dto';
@@ -25,6 +25,20 @@ export class FieldsService {
       throw new NotFoundException('Stadium not found');
     }
     return this.fieldsRepository.findBy({ stadiumId, isActive: true });
+  }
+
+  /**
+   * Активные поля нескольких стадионов одним запросом.
+   * Одобренность стадионов проверяет вызывающий (каталог получает их из findApproved).
+   */
+  findActiveByStadiumIds(stadiumIds: string[]): Promise<Field[]> {
+    if (!stadiumIds.length) {
+      return Promise.resolve([]);
+    }
+    return this.fieldsRepository.find({
+      where: { stadiumId: In(stadiumIds), isActive: true },
+      order: { createdAt: 'ASC' },
+    });
   }
 
   /**
