@@ -12,13 +12,15 @@ import { Booking } from './entities/booking.entity';
 import { BookingStatus } from './entities/booking-status.enum';
 import { CreateBookingDto } from './dto/create-booking.dto';
 
-const RESERVATION_WINDOW_MS = 60 * 60 * 1000;
-const SLOT_DURATION_MS = 60 * 60 * 1000;
+import {
+  CLOSE_HOUR,
+  OPEN_HOUR,
+  SLOT_DURATION_MS,
+  STADIUM_UTC_OFFSET,
+  toStadiumLocal,
+} from '../../shared/utils/stadium-time';
 
-// MVP: фиксированные часы работы для всех стадионов, часовой пояс Ташкента (UTC+5, без DST)
-const STADIUM_UTC_OFFSET = '+05:00';
-const OPEN_HOUR = 8;
-const CLOSE_HOUR = 23;
+const RESERVATION_WINDOW_MS = 60 * 60 * 1000;
 
 export interface ScheduleSlot {
   startTime: string;
@@ -44,6 +46,7 @@ export class BookingsService {
     const startTime = new Date(dto.startTime);
     const endTime = new Date(startTime.getTime() + SLOT_DURATION_MS);
     const now = new Date();
+    this.assertBookableSlot(startTime, now);
 
     const booking = this.bookingsRepository.create({
       fieldId: field.id,
@@ -52,7 +55,10 @@ export class BookingsService {
       startTime,
       endTime,
       status: BookingStatus.RESERVED,
-      reservedUntil: new Date(now.getTime() + RESERVATION_WINDOW_MS),
+      // Бронь держится час, но не дольше начала самого слота.
+      reservedUntil: new Date(
+        Math.min(now.getTime() + RESERVATION_WINDOW_MS, startTime.getTime()),
+      ),
       price: field.pricePerHour,
     });
 
@@ -135,6 +141,26 @@ export class BookingsService {
       },
       { status: BookingStatus.EXPIRED },
     );
+  }
+
+  private assertBookableSlot(startTime: Date, now: Date): void {
+    // Пояс стадиона сдвинут на целые часы, поэтому начало часа в UTC = начало часа локально.
+    if (startTime.getTime() % SLOT_DURATION_MS !== 0) {
+      throw new BadRequestException(
+        'startTime must be at the start of an hour',
+      );
+    }
+
+    const { hour } = toStadiumLocal(startTime);
+    if (hour < OPEN_HOUR || hour >= CLOSE_HOUR) {
+      throw new BadRequestException(
+        'startTime is outside of stadium working hours',
+      );
+    }
+
+    if (startTime.getTime() <= now.getTime()) {
+      throw new BadRequestException('startTime must be in the future');
+    }
   }
 
   private async findOwnBooking(

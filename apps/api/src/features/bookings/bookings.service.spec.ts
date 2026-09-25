@@ -65,6 +65,7 @@ describe('BookingsService', () => {
   });
 
   beforeEach(() => {
+    jest.useFakeTimers({ now: new Date('2026-09-25T09:00:00.000Z') });
     bookingsRepository = {
       create: jest.fn((data) => data as Booking),
       save: jest.fn((booking) => Promise.resolve(booking as Booking)),
@@ -82,6 +83,10 @@ describe('BookingsService', () => {
     );
   });
 
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   describe('create', () => {
     it('throws NotFoundException when the field is not publicly bookable', async () => {
       // Нет поля, поле неактивно или стадион не одобрен — findPublicById вернёт null.
@@ -97,24 +102,54 @@ describe('BookingsService', () => {
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
+    const dto = (startTime: string) => ({
+      fieldId: field.id,
+      customerName: 'Ержан',
+      customerPhone: '+77011234567',
+      startTime,
+    });
+
     it('computes endTime, reservedUntil and price from the field', async () => {
       fieldsService.findPublicById.mockResolvedValue(field);
 
-      const result = await service.create({
-        fieldId: field.id,
-        customerName: 'Alisher',
-        customerPhone: '+998901234567',
-        startTime: '2026-09-01T18:00:00.000Z',
-      });
+      // 18:00 по Шымкенту
+      const result = await service.create(dto('2026-10-01T13:00:00.000Z'));
 
       expect(result.status).toBe(BookingStatus.RESERVED);
       expect(result.price).toBe(field.pricePerHour);
       expect(result.endTime.getTime() - result.startTime.getTime()).toBe(
         60 * 60 * 1000,
       );
-      expect(result.reservedUntil.getTime() - Date.now()).toBeGreaterThan(
-        59 * 60 * 1000,
+      expect(result.reservedUntil.getTime()).toBe(
+        new Date('2026-09-25T10:00:00.000Z').getTime(),
       );
+    });
+
+    it('caps reservedUntil at the slot start when the slot begins in under an hour', async () => {
+      fieldsService.findPublicById.mockResolvedValue(field);
+      // сейчас 14:30 локально, слот в 15:00 — держать бронь до 15:30 нельзя
+      jest.setSystemTime(new Date('2026-09-25T09:30:00.000Z'));
+
+      const result = await service.create(dto('2026-09-25T10:00:00.000Z'));
+
+      expect(result.reservedUntil.toISOString()).toBe(
+        '2026-09-25T10:00:00.000Z',
+      );
+    });
+
+    it.each([
+      ['not at the start of an hour', '2026-10-01T13:30:00.000Z'],
+      ['before opening (07:00 local)', '2026-10-01T02:00:00.000Z'],
+      ['at closing (23:00 local)', '2026-10-01T18:00:00.000Z'],
+      ['in the past', '2026-09-24T13:00:00.000Z'],
+      ['already started', '2026-09-25T09:00:00.000Z'],
+    ])('rejects a slot %s with BadRequestException', async (_, startTime) => {
+      fieldsService.findPublicById.mockResolvedValue(field);
+
+      await expect(service.create(dto(startTime))).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(bookingsRepository.save).not.toHaveBeenCalled();
     });
   });
 
