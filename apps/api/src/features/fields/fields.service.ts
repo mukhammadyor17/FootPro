@@ -1,0 +1,110 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { In, Repository } from 'typeorm';
+import { StadiumsService } from '../stadiums/stadiums.service';
+import { Field } from './entities/field.entity';
+import { CreateFieldDto } from './dto/create-field.dto';
+import { UpdateFieldDto } from './dto/update-field.dto';
+
+@Injectable()
+export class FieldsService {
+  constructor(
+    @InjectRepository(Field)
+    private readonly fieldsRepository: Repository<Field>,
+    private readonly stadiumsService: StadiumsService,
+  ) {}
+
+  findById(fieldId: string): Promise<Field | null> {
+    return this.fieldsRepository.findOneBy({ id: fieldId });
+  }
+
+  /** Публичный список полей — только у одобренного стадиона. */
+  async findActiveByStadiumId(stadiumId: string): Promise<Field[]> {
+    const stadium = await this.stadiumsService.findApprovedById(stadiumId);
+    if (!stadium) {
+      throw new NotFoundException('Stadium not found');
+    }
+    return this.fieldsRepository.findBy({ stadiumId, isActive: true });
+  }
+
+  /**
+   * Активные поля нескольких стадионов одним запросом.
+   * Одобренность стадионов проверяет вызывающий (каталог получает их из findApproved).
+   */
+  findActiveByStadiumIds(stadiumIds: string[]): Promise<Field[]> {
+    if (!stadiumIds.length) {
+      return Promise.resolve([]);
+    }
+    return this.fieldsRepository.find({
+      where: { stadiumId: In(stadiumIds), isActive: true },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
+  /**
+   * Поле, доступное публично: активное и принадлежит одобренному стадиону.
+   * Для стадионов на модерации/отклонённых возвращает null.
+   */
+  async findPublicById(fieldId: string): Promise<Field | null> {
+    const field = await this.fieldsRepository.findOneBy({
+      id: fieldId,
+      isActive: true,
+    });
+    if (!field) {
+      return null;
+    }
+    const stadium = await this.stadiumsService.findApprovedById(
+      field.stadiumId,
+    );
+    return stadium ? field : null;
+  }
+
+  private async getOwnStadiumId(managerId: string): Promise<string> {
+    const stadium = await this.stadiumsService.findByManagerId(managerId);
+    if (!stadium) {
+      throw new NotFoundException('Create a stadium first');
+    }
+    return stadium.id;
+  }
+
+  async findAllForManager(managerId: string): Promise<Field[]> {
+    const stadiumId = await this.getOwnStadiumId(managerId);
+    return this.fieldsRepository.findBy({ stadiumId });
+  }
+
+  async create(managerId: string, dto: CreateFieldDto): Promise<Field> {
+    const stadiumId = await this.getOwnStadiumId(managerId);
+    const field = this.fieldsRepository.create({ ...dto, stadiumId });
+    return this.fieldsRepository.save(field);
+  }
+
+  private async findOwnField(
+    managerId: string,
+    fieldId: string,
+  ): Promise<Field> {
+    const stadiumId = await this.getOwnStadiumId(managerId);
+    const field = await this.fieldsRepository.findOneBy({
+      id: fieldId,
+      stadiumId,
+    });
+    if (!field) {
+      throw new NotFoundException('Field not found');
+    }
+    return field;
+  }
+
+  async update(
+    managerId: string,
+    fieldId: string,
+    dto: UpdateFieldDto,
+  ): Promise<Field> {
+    const field = await this.findOwnField(managerId, fieldId);
+    Object.assign(field, dto);
+    return this.fieldsRepository.save(field);
+  }
+
+  async remove(managerId: string, fieldId: string): Promise<void> {
+    const field = await this.findOwnField(managerId, fieldId);
+    await this.fieldsRepository.remove(field);
+  }
+}
