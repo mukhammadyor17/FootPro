@@ -1,5 +1,6 @@
 {
-  "name": "footpro-front",
+  "name": "@footpro/web",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -32,6 +33,5 @@
     "prettier": "^3.9.9",
     "typescript": "^6.0.3",
     "vue-tsc": "^3.3.9"
-  },
-  "packageManager": "pnpm@11.20.0"
+  }
 }
