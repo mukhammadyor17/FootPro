@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import type { FormError, FormSubmitEvent } from '@nuxt/ui';
 
-defineProps<{ summary: string; price: number; loading?: boolean }>();
+defineProps<{
+  summary: string;
+  price: number;
+  loading?: boolean;
+  /** Бронь создаёт менеджер в кабинете, а не игрок. */
+  manual?: boolean;
+}>();
 const emit = defineEmits<{
   submit: [{ customerName: string; customerPhone: string }];
 }>();
@@ -59,7 +65,7 @@ function onSubmit(e: FormSubmitEvent<{ name: string; phone: string }>) {
       label="Телефон"
       name="phone"
       required
-      hint="Менеджер позвонит для подтверждения"
+      :hint="manual ? undefined : 'Менеджер позвонит для подтверждения'"
     >
       <UInput
         :model-value="state.phone"
@@ -81,10 +87,14 @@ function onSubmit(e: FormSubmitEvent<{ name: string; phone: string }>) {
       :loading="loading"
       class="tap justify-center"
     >
-      Забронировать
+      {{ manual ? 'Занять слот' : 'Забронировать' }}
     </UButton>
     <p class="text-center text-xs text-stone-500">
-      Без регистрации. Бронь держится до часа, пока менеджер её подтверждает.
+      {{
+        manual
+          ? 'Бронь сразу подтверждена, слот станет занятым на сайте.'
+          : 'Без регистрации. Бронь держится до часа, пока менеджер её подтверждает.'
+      }}
     </p>
   </UForm>
 </template>
