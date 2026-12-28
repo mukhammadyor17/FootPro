@@ -5,6 +5,7 @@ import { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 import { AppModule } from './../src/app.module';
 import { setupApp } from './../src/setup-app';
+import { addDays, toStadiumLocal } from './../src/shared/utils/stadium-time';
 
 describe('Bookings (e2e) — public booking flow', () => {
   let app: INestApplication<App>;
@@ -16,10 +17,10 @@ describe('Bookings (e2e) — public booking flow', () => {
   const email = `e2e_${Date.now()}@stadium.kz`;
   const username = `e2e_booking_${Date.now()}`;
   const password = 'secret123';
-  // 18:00 и 19:00 по Шымкенту (UTC+5), далеко в будущем
-  const date = '2027-01-15';
-  const startTime = '2027-01-15T13:00:00.000Z';
-  const nextStartTime = '2027-01-15T14:00:00.000Z';
+  // 18:00 и 19:00 по Шымкенту (UTC+5), через 30 дней от запуска
+  const date = addDays(toStadiumLocal(new Date()).date, 30);
+  const startTime = `${date}T13:00:00.000Z`;
+  const nextStartTime = `${date}T14:00:00.000Z`;
 
   const book = (overrides: Record<string, unknown> = {}) =>
     request(app.getHttpServer())
@@ -126,8 +127,8 @@ describe('Bookings (e2e) — public booking flow', () => {
 
   it.each([
     ['in the past', '2020-01-15T13:00:00.000Z'],
-    ['not on the hour', '2027-01-15T13:30:00.000Z'],
-    ['outside working hours (23:00 local)', '2027-01-15T18:00:00.000Z'],
+    ['not on the hour', `${date}T13:30:00.000Z`],
+    ['outside working hours (23:00 local)', `${date}T18:00:00.000Z`],
   ])('rejects a slot %s with 400', async (_, badStart) => {
     const response = await book({ startTime: badStart });
     expect(response.status).toBe(400);
