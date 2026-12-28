@@ -16,7 +16,7 @@
 | Токены | `app/assets/css/main.css` + `app/app.config.ts` (`ui.colors`) |
 | Пакетный менеджер | pnpm 11, Node 22 |
 | Линт | ESLint flat config (`@nuxt/eslint`), форматирование — Prettier |
-| Тесты | Vitest, `test/**/*.spec.ts` — пока только `app/utils` |
+| Тесты | Vitest + `@nuxt/test-utils`, `test/**/*.spec.ts`; API подменяется через `test/helpers/api.ts` |
 | CI | `.github/workflows/ci.yml` в корне — все проверки на каждый push |
 
 Скрипты: `pnpm dev` (порт **3000**, API — 3001), `pnpm build`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm format`.
@@ -32,11 +32,14 @@
 ```
 app/pages/
   (public)/    каталог, карточка стадиона, бронирование, статус брони — SSR, без авторизации
-  (manager)/   кабинет менеджера: очередь броней, поля, расписание — JWT, роль stadium_manager
+  (auth)/      вход и регистрация менеджера
+  (manager)/   кабинет: /cabinet — брони, /cabinet/fields, /cabinet/stadium; роль stadium_manager
   (admin)/     модерация стадионов, пользователи — JWT, роль super_admin
 ```
 
-Роли приходят из JWT бэкенда (`super_admin` / `stadium_manager`).
+Вход — httpOnly-cookie (ADR 0008): фронт токен не видит, `useAuthStore()` хранит только пользователя.
+Закрытые страницы: `definePageMeta({ layout: 'cabinet', middleware: 'manager' })` и `ssr: false` в `routeRules`.
+Данные кабинета — `useAsyncData` с ключом `cabinet:*`: при выходе такие ключи очищаются.
 **Фронтовый guard — это UX, а не безопасность:** каждый защищённый эндпоинт всё равно
 проверяется на бэке. Ответ 403 обрабатывается централизованно в перехватчике `$fetch`.
 
