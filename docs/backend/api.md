@@ -3,6 +3,9 @@
 Базовый адрес — `/api`. Полные схемы — Swagger `/api/docs`. Типы — `packages/shared`.
 JWT принимается из cookie или заголовка `Authorization: Bearer`.
 
+Лимиты с одного адреса: `POST /auth/login` — 5 в минуту, `POST /auth/register` — 5 в час,
+`POST /bookings` — 10 в час. Сверх лимита — 429 с заголовком `Retry-After` в секундах.
+
 | Метод и путь | Доступ | Назначение |
 | --- | --- | --- |
 | `GET /health` | все | проверка API и базы |

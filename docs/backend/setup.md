@@ -35,6 +35,8 @@ pnpm dev
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | подключение к Postgres |
 | `PORT` | порт API, по умолчанию 3001 |
 | `JWT_SECRET` | подпись токенов, от 16 символов |
+| `TRUST_PROXY` | сколько прокси перед API: 1 локально (Nuxt) и на сервере (Caddy); без переменной — 0 |
+| `RATE_LIMIT_ENABLED` | `false` выключает лимиты, только для отладки |
 | `COOKIE_SECURE` | `true` на сервере с HTTPS: cookie входа только по HTTPS |
 | `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` | только для сида супер-админа |
 

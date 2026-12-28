@@ -105,3 +105,4 @@ pnpm db:seed:super-admin  сид супер-админа
 - ESLint: `typescript-eslint/recommendedTypeChecked` + prettier; `no-explicit-any` выключен, `no-floating-promises`/`no-unsafe-argument` — warn, а не error
 - `@footpro/shared` — только `import type`: у пакета нет сборки (ADR 0005). Меняешь ответ публичного API или enum — меняй и контракт; совпадение проверяет `src/shared/contract.ts`
 - Новый e2e-тест настраивает приложение через `setupApp(app)`, пути — с `/api`
+- Лимит на эндпоинт — `@RateLimit('…')`, числа в `core/rate-limit` (ADR 0010). В e2e лимиты выключены, их проверяет `test/rate-limit.e2e-spec.ts`
