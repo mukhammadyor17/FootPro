@@ -2,6 +2,8 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  ForeignKey,
+  Index,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { FieldSurface } from './field-surface.enum';
@@ -11,6 +13,8 @@ export class Field {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  @Index('IDX_fields_stadiumId')
+  @ForeignKey('Stadium', { name: 'FK_fields_stadium', onDelete: 'CASCADE' })
   @Column({ type: 'uuid' })
   stadiumId: string;
 

@@ -45,8 +45,8 @@ pnpm --filter @footpro/api migration:run
 pnpm --filter @footpro/api migration:revert
 ```
 
-Путь `src/migrations/` обязателен. Сгенерированный файл прочитать целиком: TypeORM предлагает удалить
-`no_overlapping_bookings`, внешние ключи и индексы (ADR 0001).
+Путь `src/migrations/` обязателен. Сгенерированный файл прочитать целиком. Объект, который есть в базе,
+но не описан в entity, TypeORM предложит удалить — это ловит `test/schema.e2e-spec.ts` (ADR 0007).
 
 ## e2e-тесты
 

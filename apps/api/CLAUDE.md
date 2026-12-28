@@ -84,7 +84,7 @@ pnpm db:seed:super-admin  сид супер-админа
 
 Один тест: `pnpm exec jest path/to/file.spec.ts` или `pnpm exec jest --config ./test/jest-e2e.json path/to/file.e2e-spec.ts`.
 
-⚠️ `migration:generate`: путь `src/migrations/` обязателен, а результат нужно прочитать целиком — TypeORM предлагает удалить `no_overlapping_bookings`, внешние ключи и индексы (ADR 0001).
+⚠️ `migration:generate`: путь `src/migrations/` обязателен, результат нужно прочитать целиком. Внешние ключи, индексы и constraint описываются в entity теми же именами, что в миграции (`@ForeignKey`, `@Index`, `@Exclusion`), иначе следующая миграция их удалит; ловит `test/schema.e2e-spec.ts` (ADR 0007).
 
 ## Конвенции кода
 

@@ -2,15 +2,28 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Exclusion,
+  ForeignKey,
+  Index,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { BookingStatus } from './booking-status.enum';
 
+/**
+ * no_overlapping_bookings — единственная защита от двойных броней на уровне БД. Создан миграцией
+ * AddBookingExclusionConstraint; здесь описан, чтобы migration:generate не предлагал его удалить.
+ */
 @Entity('bookings')
+@Exclusion(
+  'no_overlapping_bookings',
+  `USING gist ("fieldId" WITH =, tstzrange("startTime", "endTime") WITH &&) WHERE (status IN ('reserved', 'confirmed'))`,
+)
 export class Booking {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  @Index('IDX_bookings_fieldId')
+  @ForeignKey('Field', { name: 'FK_bookings_field', onDelete: 'CASCADE' })
   @Column({ type: 'uuid' })
   fieldId: string;
 

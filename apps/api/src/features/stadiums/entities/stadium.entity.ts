@@ -1,6 +1,7 @@
 import {
   Column,
   Entity,
+  ForeignKey,
   CreateDateColumn,
   PrimaryGeneratedColumn,
 } from 'typeorm';
@@ -12,6 +13,7 @@ export class Stadium {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  @ForeignKey('User', { name: 'FK_stadiums_manager', onDelete: 'RESTRICT' })
   @Column({ type: 'uuid', unique: true })
   managerId: string;
 
@@ -37,6 +39,7 @@ export class Stadium {
   @Column({ type: 'enum', enum: StadiumStatus, default: StadiumStatus.PENDING })
   status: StadiumStatus;
 
+  @ForeignKey('User', { name: 'FK_stadiums_approvedBy', onDelete: 'SET NULL' })
   @Column({ type: 'uuid', nullable: true })
   approvedById: string | null;
 
