@@ -7,7 +7,7 @@ JWT принимается из cookie или заголовка `Authorization:
 | --- | --- | --- |
 | `GET /health` | все | проверка API и базы |
 | `POST /auth/register` | все | регистрация менеджера |
-| `POST /auth/login` | все | вход: cookie `footpro_session` на 7 дней, тот же JWT в теле — для Swagger |
+| `POST /auth/login` | все | вход: cookie `footpro_session` на 7 дней, тот же JWT в теле — для Swagger; 403 — аккаунт заблокирован |
 | `POST /auth/logout` | все | стереть cookie |
 | `GET /auth/me` | JWT | текущий пользователь |
 | `GET /stadiums?district=` | все | каталог одобренных стадионов |
@@ -19,7 +19,11 @@ JWT принимается из cookie или заголовка `Authorization:
 | `GET /stadiums/me`, `PATCH /stadiums/me` | JWT | свой стадион; смена названия возвращает на модерацию |
 | `POST /stadiums/me/resubmit` | JWT | отклонённый стадион — снова на модерацию |
 | `GET /stadiums/:id/review` | владелец или супер-админ | стадион со служебными полями |
-| `PATCH /stadiums/:id/approve`, `/reject` | супер-админ | модерация |
+| `PATCH /stadiums/:id/approve` | супер-админ | опубликовать |
+| `PATCH /stadiums/:id/reject` | супер-админ | отклонить или снять с публикации; `reason` обязателен |
+| `GET /admin/stadiums?status=` | супер-админ | стадионы с менеджером, числом полей и причиной отклонения |
+| `GET /admin/users` | супер-админ | менеджеры и их стадионы |
+| `PATCH /admin/users/:id/block`, `/unblock` | супер-админ | блокировка менеджера |
 | `GET /fields`, `POST /fields` | JWT | поля своего стадиона |
 | `PATCH /fields/:id`, `DELETE /fields/:id` | JWT, владелец | изменить или удалить поле; 409 — у поля есть брони |
 | `POST /bookings` | все | создать бронь; 409 — слот занят |

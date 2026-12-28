@@ -34,11 +34,11 @@ app/pages/
   (public)/    каталог, карточка стадиона, бронирование, статус брони — SSR, без авторизации
   (auth)/      вход и регистрация менеджера
   (manager)/   кабинет: /cabinet — брони, /cabinet/fields, /cabinet/stadium; роль stadium_manager
-  (admin)/     модерация стадионов, пользователи — JWT, роль super_admin
+  (admin)/     /admin — модерация стадионов, /admin/users — менеджеры; роль super_admin
 ```
 
 Вход — httpOnly-cookie (ADR 0008): фронт токен не видит, `useAuthStore()` хранит только пользователя.
-Закрытые страницы: `definePageMeta({ layout: 'cabinet', middleware: 'manager' })` и `ssr: false` в `routeRules`.
+Закрытые страницы: `definePageMeta({ layout: 'cabinet', middleware: 'manager' | 'admin' })` и `ssr: false` в `routeRules`.
 Данные кабинета — `useAsyncData` с ключом `cabinet:*`: при выходе такие ключи очищаются.
 **Фронтовый guard — это UX, а не безопасность:** каждый защищённый эндпоинт всё равно
 проверяется на бэке. Ответ 403 обрабатывается централизованно в перехватчике `$fetch`.

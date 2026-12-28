@@ -15,7 +15,7 @@ NestJS 11, TypeORM, PostgreSQL 17, CommonJS, Jest (ADR 0001 и 0004). Типы �
 ```
 core/        — конфиг, database module, guard-ы (включая RolesGuard), exception filter (не знает о бизнес-логике)
 shared/      — переиспользуемые DTO/decorators/enums между фичами (включая UserRole)
-features/    — бизнес-модули: auth, users, stadiums, fields, bookings, catalog
+features/    — бизнес-модули: auth, users, stadiums, fields, bookings, catalog, admin
 migrations/  — TypeORM миграции
 setup-app.ts — префикс /api, валидация, фильтр ошибок: общие для main.ts и e2e
 ```
@@ -71,6 +71,8 @@ setup-app.ts — префикс /api, валидация, фильтр ошиб�
 - Публичная регистрация не может создать `super_admin` — только сид-скрипт `pnpm --filter @footpro/api db:seed:super-admin` (идемпотентный, email/пароль из `SUPER_ADMIN_EMAIL`/`SUPER_ADMIN_PASSWORD`)
 - `User.isSystem` защищает единственного супер-админа от удаления и смены `role`/`isSystem`: проверка в `UsersService` (основная) + DB-триггер `trg_protect_system_user` (страховка, не наоборот)
 - Стадион проходит модерацию: `status: pending → approved | rejected`. Создаёт менеджер (`pending`), одобряет/отклоняет только `super_admin` (`PATCH /stadiums/:id/approve|reject`). Публичный `GET /stadiums`/`GET /stadiums/:id` видят только `approved`. Смена названия одобренного стадиона возвращает его в `pending`; остальные поля — без модерации. Отклонённый менеджер отправляет снова: `POST /stadiums/me/resubmit`
+- Отклонение — только с причиной (`rejectionReason`). Блокировка менеджера (`blockedAt`) закрывает вход и скрывает стадион (ADR 0009)
+- Публичные стадионы брать только через `findApproved` / `findApprovedById`: они учитывают и статус, и блокировку
 - Guard-ы применяются в порядке `@UseGuards(JwtAuthGuard, RolesGuard)` — `RolesGuard` читает `request.user.role`, который кладёт `JwtAuthGuard`/`JwtStrategy`, поэтому обязан идти вторым
 - Разделение проверок: роль (может ли вызывающий вообще делать это действие) — на уровне `RolesGuard`/`@Roles()`; владение конкретной записью (это его стадион или нет) — на уровне сервиса, не guard'а
 
