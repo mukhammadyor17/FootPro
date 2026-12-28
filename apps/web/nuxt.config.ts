@@ -45,7 +45,13 @@ export default defineNuxtConfig({
   },
 
   // Каталог показывает живую доступность — только SSR, без prerender.
-  routeRules: {},
+  // Вход и кабинет — только в браузере: индексировать и рендерить на сервере нечего.
+  routeRules: {
+    '/login': { ssr: false },
+    '/register': { ssr: false },
+    '/cabinet': { ssr: false },
+    '/cabinet/**': { ssr: false },
+  },
 
   compatibilityDate: '2026-06-30',
 
@@ -54,6 +60,11 @@ export default defineNuxtConfig({
       { name: 'Manrope', weights: [400, 500, 600, 700, 800] },
       { name: 'JetBrains Mono', weights: [600, 700] },
     ],
+  },
+
+  // Иконки — вне /api: на сервере /api/** уходит сразу в NestJS (ADR 0006).
+  icon: {
+    localApiEndpoint: '/_nuxt_icon',
   },
 
   image: {

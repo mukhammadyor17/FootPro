@@ -10,7 +10,12 @@
         >
           <AppLogo />
         </NuxtLink>
-        <span class="hidden text-sm text-brand-200 sm:block">Шымкент</span>
+        <NuxtLink
+          to="/cabinet"
+          class="tap flex items-center text-sm text-brand-200 hover:text-white"
+        >
+          Кабинет стадиона
+        </NuxtLink>
       </UContainer>
     </header>
 
