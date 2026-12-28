@@ -198,6 +198,9 @@ const circle = Array.from({ length: 49 }, (_, i) => {
       <rect y="640" width="1600" height="260" :fill="`url(#${id('near')})`" />
     </svg>
     <!-- Затемнение: белый текст поверх фото читается при любом кадре -->
-    <div v-if="photo" class="absolute inset-0 bg-brand-950/25" />
+    <div
+      v-if="photo"
+      class="absolute inset-0 bg-linear-to-b from-brand-950/75 via-brand-950/15 to-brand-950/60"
+    />
   </div>
 </template>

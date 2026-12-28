@@ -22,7 +22,7 @@ const location = computed(() =>
 
 <template>
   <article
-    class="flex flex-col overflow-hidden rounded-2xl border border-b-4 border-stone-900 bg-white"
+    class="flex flex-col overflow-hidden rounded-2xl border border-b-4 border-stone-900 bg-white transition duration-200 hover:-translate-y-1 hover:shadow-xl motion-reduce:transform-none"
   >
     <NuxtLink :to="to" class="block">
       <StadiumPhoto :src="stadium.photoUrl" :alt="stadium.name">

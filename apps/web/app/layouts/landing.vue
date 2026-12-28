@@ -1,6 +1,8 @@
 <script setup lang="ts">
-// Шапка прилипает к верху и просвечивает поверх первого экрана.
 const year = new Date().getFullYear();
+// Над фото шапка прозрачна, при прокрутке — фирменная зелёная.
+const { y } = useWindowScroll();
+const scrolled = computed(() => y.value > 24);
 const links = [
   { label: 'Стадионы', to: '#stadiums' },
   { label: 'Как это работает', to: '#how' },
@@ -12,7 +14,12 @@ const links = [
 <template>
   <div class="flex min-h-dvh flex-col bg-stone-50 text-stone-900">
     <header
-      class="on-dark fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-brand-900/90 backdrop-blur-md"
+      class="on-dark fixed inset-x-0 top-0 z-30 border-b transition-colors duration-300"
+      :class="
+        scrolled
+          ? 'border-white/10 bg-brand-900/95 shadow-lg backdrop-blur-md'
+          : 'border-transparent'
+      "
     >
       <UContainer class="flex h-14 items-center justify-between gap-4">
         <NuxtLink

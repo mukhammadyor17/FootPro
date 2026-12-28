@@ -138,7 +138,7 @@ const sorted = computed(() =>
       <StadiumBackground class="-z-10" />
       <UContainer class="py-12">
         <div
-          class="mx-auto max-w-xl rounded-2xl border border-white/25 bg-brand-950/45 p-6 text-center text-white shadow-2xl backdrop-blur-md sm:p-9"
+          class="hero-in mx-auto max-w-xl rounded-2xl border border-white/20 bg-brand-950/50 p-6 text-center text-white shadow-2xl backdrop-blur-md sm:p-9"
         >
           <p class="text-sm font-semibold tracking-wide text-cta-200 uppercase">
             Футбольные поля Шымкента
@@ -153,7 +153,7 @@ const sorted = computed(() =>
           <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
             <a
               href="#stadiums"
-              class="tap flex items-center justify-center rounded-md bg-cta-500 px-6 py-3 font-bold text-white transition-colors hover:bg-cta-600"
+              class="tap flex items-center justify-center rounded-md bg-cta-600 px-6 py-3 font-bold text-white shadow-lg transition-colors hover:bg-cta-700"
               >Найти поле</a
             >
             <NuxtLink

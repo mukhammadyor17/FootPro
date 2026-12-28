@@ -7,34 +7,34 @@
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   /* ── Бренд: газонный зелёный, оболочка интерфейса ── */
-  --color-brand-50: #f1f7f4;
-  --color-brand-100: #dcede6;
-  --color-brand-200: #a8cbbe; /* текст на тёмном фоне */
-  --color-brand-300: #7fb3a1;
-  --color-brand-400: #4e9481;
-  --color-brand-500: #2e7a66;
-  --color-brand-600: #14624c; /* акценты, бейджи */
-  --color-brand-700: #10513f;
-  --color-brand-800: #0d4534;
-  --color-brand-900: #0b3b2e; /* ОСНОВНОЙ бренд: шапка, футер */
-  --color-brand-950: #06241b;
+  --color-brand-50: #f0f7f5;
+  --color-brand-100: #dbeae7;
+  --color-brand-200: #b3d0cb; /* текст на тёмном фоне */
+  --color-brand-300: #86b1aa;
+  --color-brand-400: #568d85;
+  --color-brand-500: #3a716a;
+  --color-brand-600: #2c615a; /* акценты, бейджи */
+  --color-brand-700: #265750;
+  --color-brand-800: #204e49; /* цвет логотипа */
+  --color-brand-900: #173d39; /* ОСНОВНОЙ бренд: шапка, футер */
+  --color-brand-950: #0b2422;
 
   /* ── Логотип: только в AppLogo ──────────────────── */
   --color-logo: #204e49;
   --color-logo-accent: #ed783a;
 
   /* ── CTA: главное действие ──────────────────────── */
-  --color-cta-50: #fef3ef;
-  --color-cta-100: #fde4db;
-  --color-cta-200: #fbc6b4;
-  --color-cta-300: #f8a288;
-  --color-cta-400: #f5785a;
-  --color-cta-500: #f2542d; /* кнопка «Забронировать» */
-  --color-cta-600: #d9421d; /* hover */
-  --color-cta-700: #b23417;
-  --color-cta-800: #8c2913;
-  --color-cta-900: #6b2011;
-  --color-cta-950: #3d1008;
+  --color-cta-50: #fef5ef;
+  --color-cta-100: #fde8da;
+  --color-cta-200: #fbcfb3;
+  --color-cta-300: #f7b086;
+  --color-cta-400: #f2925c;
+  --color-cta-500: #ed783a; /* цвет логотипа: иконки, акценты */
+  --color-cta-600: #c9520f; /* кнопка «Забронировать» */
+  --color-cta-700: #a8430c; /* hover */
+  --color-cta-800: #86370e;
+  --color-cta-900: #6b2e10;
+  --color-cta-950: #3a1606;
 
   /* ── Нейтральные: с лёгким зелёным подмесом ─────── */
   --color-stone-50: #f7f9f8; /* фон страницы */
@@ -65,7 +65,7 @@
 
 /* Точные статусные оттенки для компонентов U* (светлая тема). */
 :root {
-  --ui-primary: var(--color-cta-500);
+  --ui-primary: var(--color-cta-600); /* белый текст: контраст 4.5 */
   --ui-success: var(--color-slot-free);
   --ui-warning: var(--color-slot-pending);
   --ui-error: var(--color-slot-rejected);
@@ -92,5 +92,18 @@
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+}
+
+/* Карточка первого экрана мягко всплывает при загрузке. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in {
+    animation: hero-in 0.6s ease-out both;
+  }
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
