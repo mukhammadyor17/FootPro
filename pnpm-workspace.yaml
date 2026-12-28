@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Install-скрипты зависимостей: true — разрешены, false — не запускаются
+allowBuilds:
+  '@nestjs/core': false
+  '@parcel/watcher': false
+  '@tailwindcss/oxide': false
+  bcrypt: true
+  core-js: false
+  esbuild: false
+  unrs-resolver: false
+  vue-demi: false

@@ -1,0 +1,23 @@
+node_modules
+dist
+.output
+.nuxt
+.nitro
+.cache
+.data
+coverage
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Локальные настройки Claude — могут содержать пароли от локальной базы
+.claude/settings.local.json
+
+# Менеджер пакетов — только pnpm
+package-lock.json
+yarn.lock

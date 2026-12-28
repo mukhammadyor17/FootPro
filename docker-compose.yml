@@ -1,0 +1,25 @@
+# Локальная разработка: только Postgres. API и фронт запускаются через pnpm (см. CLAUDE.md, «Команды»).
+# Порт 5433 на хосте: 5432 обычно занят локальным Postgres или базой другого проекта.
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: footpro-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: footpro
+      POSTGRES_PASSWORD: footpro
+      POSTGRES_DB: footpro
+    ports:
+      - '5433:5432'
+    volumes:
+      - footpro-db-data:/var/lib/postgresql/data
+      # При первом запуске создаёт базу footpro_test для e2e-тестов
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U footpro -d footpro']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  footpro-db-data:
