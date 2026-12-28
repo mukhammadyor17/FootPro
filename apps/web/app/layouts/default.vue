@@ -1,0 +1,34 @@
+<template>
+  <div class="flex min-h-dvh flex-col bg-stone-50 text-stone-900">
+    <!-- Брендовый тёмно-зелёный — только оболочка -->
+    <header class="on-dark sticky top-0 z-30 bg-brand-900">
+      <UContainer class="flex h-14 items-center justify-between gap-4">
+        <NuxtLink
+          to="/"
+          aria-label="FootPro — на главную"
+          class="tap flex items-center"
+        >
+          <AppLogo />
+        </NuxtLink>
+        <span class="hidden text-sm text-brand-200 sm:block">Шымкент</span>
+      </UContainer>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="on-dark bg-brand-900 py-6 text-sm text-brand-200">
+      <UContainer
+        class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <span>© {{ year }} FootPro · Шымкент</span>
+        <span>Бронь без регистрации, оплата на месте</span>
+      </UContainer>
+    </footer>
+  </div>
+</template>
+
+<script setup lang="ts">
+const year = new Date().getFullYear();
+</script>
