@@ -1,8 +1,7 @@
 <script setup lang="ts">
 /**
  * Ночной стадион с кромки поля — фон первого экрана и страниц входа.
- * Рисунок свой: у фото из интернета неясны права, а на стадионах — логотипы клубов.
- * Есть своё фото — положите его в public/ и укажите путь в app.config.ts (`backdrop.photo`).
+ * Фото — из app.config.ts (`backdrop.photo`), файл в public/. Не задано — рисованный стадион.
  */
 const photo = useAppConfig().backdrop.photo;
 const uid = useId();
@@ -52,7 +51,13 @@ const circle = Array.from({ length: 49 }, (_, i) => {
 
 <template>
   <div class="absolute inset-0 overflow-hidden bg-brand-950" aria-hidden="true">
-    <img v-if="photo" :src="photo" alt="" class="size-full object-cover" />
+    <img
+      v-if="photo"
+      :src="photo"
+      alt=""
+      fetchpriority="high"
+      class="size-full object-cover"
+    />
     <svg
       v-else
       class="size-full"
@@ -193,6 +198,6 @@ const circle = Array.from({ length: 49 }, (_, i) => {
       <rect y="640" width="1600" height="260" :fill="`url(#${id('near')})`" />
     </svg>
     <!-- Затемнение: белый текст поверх фото читается при любом кадре -->
-    <div v-if="photo" class="absolute inset-0 bg-brand-950/50" />
+    <div v-if="photo" class="absolute inset-0 bg-brand-950/25" />
   </div>
 </template>
