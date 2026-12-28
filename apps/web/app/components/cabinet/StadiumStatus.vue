@@ -48,7 +48,11 @@ async function resubmit() {
     variant="subtle"
     icon="i-lucide-ban"
     title="Стадион не прошёл проверку"
-    description="Проверьте данные стадиона и отправьте его ещё раз."
+    :description="
+      props.stadium.rejectionReason
+        ? `Причина: ${props.stadium.rejectionReason}`
+        : 'Проверьте данные стадиона и отправьте его ещё раз.'
+    "
     :actions="[
       {
         label: 'Отправить на проверку снова',

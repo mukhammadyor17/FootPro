@@ -41,11 +41,11 @@ endpoint(calls, 'GET', '/api/auth/me', () =>
     : fail(401)
 );
 endpoint(calls, 'POST', '/api/auth/login', () => {
-  if (!loginOk) return fail(401);
+  if (loginStatus !== 200) return fail(loginStatus);
   loggedIn = true;
   return {};
 });
-let loginOk = true;
+let loginStatus = 200;
 endpoint(calls, 'POST', '/api/auth/logout', () => {
   loggedIn = false;
   return {};
@@ -117,7 +117,7 @@ const sent = (method: string, url: string) =>
 
 beforeEach(() => {
   loggedIn = true;
-  loginOk = true;
+  loginStatus = 200;
   confirmStatus = 200;
   stadium = {
     id: 's1',
@@ -128,6 +128,7 @@ beforeEach(() => {
     phone: '77011234567',
     photoUrl: null,
     status: 'approved',
+    rejectionReason: null,
   };
   fields = [
     {
@@ -168,21 +169,26 @@ describe('вход', () => {
     expect(text()).toContain('Поле 1');
   });
 
-  it('показывает ошибку при неверном пароле', async () => {
+  it.each([
+    [401, 'Неверный email или пароль'],
+    [403, 'Аккаунт заблокирован администратором FootPro'],
+  ])('ответ %i при входе: %s', async (status, message) => {
     loggedIn = false;
-    loginOk = false;
+    loginStatus = status;
     await open('/login');
     await fill('input[type=email]', 'm@m.kz');
     await fill('input[type=password]', 'wrong');
     await click('Войти');
-    expect(text()).toContain('Неверный email или пароль');
+    expect(text()).toContain(message);
   });
 
   it('после входа не уводит на чужой адрес', () => {
-    expect(cabinetRedirect('/cabinet/fields')).toBe('/cabinet/fields');
-    expect(cabinetRedirect('//evil.kz')).toBe('/cabinet');
-    expect(cabinetRedirect('/cabinet.evil')).toBe('/cabinet');
-    expect(cabinetRedirect(undefined)).toBe('/cabinet');
+    expect(homeFor('stadium_manager', '/cabinet/fields')).toBe(
+      '/cabinet/fields'
+    );
+    for (const next of ['//evil.kz', '/cabinet.evil', '/admin', undefined])
+      expect(homeFor('stadium_manager', next)).toBe('/cabinet');
+    expect(homeFor('super_admin', '/cabinet')).toBe('/admin');
   });
 
   it('выход ведёт на страницу входа', async () => {
@@ -286,7 +292,9 @@ describe('стадион', () => {
 
   it('отклонённый стадион отправляется на проверку снова', async () => {
     stadium!.status = 'rejected';
+    stadium!.rejectionReason = 'Уточните адрес';
     await open('/cabinet/stadium');
+    expect(text()).toContain('Причина: Уточните адрес');
     await click('Отправить на проверку снова');
     expect(sent('POST', '/api/stadiums/me/resubmit')).toHaveLength(1);
     expect(text()).toContain('Стадион на проверке');

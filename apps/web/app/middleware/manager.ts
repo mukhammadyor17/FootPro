@@ -5,5 +5,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (!auth.user) {
     return navigateTo({ path: '/login', query: { next: to.fullPath } });
   }
-  if (auth.user.role !== 'stadium_manager') return navigateTo('/');
+  if (auth.user.role !== 'stadium_manager')
+    return navigateTo(homeFor(auth.user.role));
 });

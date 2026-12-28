@@ -51,6 +51,8 @@ export default defineNuxtConfig({
     '/register': { ssr: false },
     '/cabinet': { ssr: false },
     '/cabinet/**': { ssr: false },
+    '/admin': { ssr: false },
+    '/admin/**': { ssr: false },
   },
 
   compatibilityDate: '2026-06-30',

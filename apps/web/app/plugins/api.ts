@@ -8,7 +8,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const api = $fetch.create({
     baseURL: config.public.apiBase,
-    onResponseError({ response }) {
+    onResponseError({ request, response }) {
       if (response.status === 401 && import.meta.client) {
         nuxtApp.runWithContext(() => {
           const auth = useAuthStore();
@@ -20,7 +20,12 @@ export default defineNuxtPlugin((nuxtApp) => {
           });
         });
       }
-      if (response.status === 403 && import.meta.client) {
+      // 403 на входе — аккаунт заблокирован, страница объясняет это сама.
+      if (
+        response.status === 403 &&
+        import.meta.client &&
+        !String(request).endsWith('/auth/login')
+      ) {
         nuxtApp.runWithContext(() => {
           useToast().add({
             title: 'Нет доступа',

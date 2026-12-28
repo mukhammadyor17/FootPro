@@ -1,4 +1,4 @@
-import type { ManagerField, ManagerStadium } from '@footpro/shared';
+import type { ManagerField, ManagerStadium, UserRole } from '@footpro/shared';
 
 /** Стадион менеджера; null — ещё не создан. */
 export function useMyStadium() {
@@ -26,9 +26,14 @@ export function useMyFields() {
   });
 }
 
-/** Куда вернуться после входа: только внутрь кабинета, чужие адреса игнорируем. */
-export function cabinetRedirect(next: unknown): string {
-  return typeof next === 'string' && /^\/cabinet(?:[/?#]|$)/.test(next)
-    ? next
-    : '/cabinet';
+const HOME: Record<UserRole, string> = {
+  stadium_manager: '/cabinet',
+  super_admin: '/admin',
+};
+
+/** Раздел роли; next — только внутри него, чужие адреса игнорируем. */
+export function homeFor(role: UserRole, next?: unknown): string {
+  const home = HOME[role];
+  if (typeof next !== 'string' || !next.startsWith(home)) return home;
+  return ['', '/', '?', '#'].includes(next.charAt(home.length)) ? next : home;
 }

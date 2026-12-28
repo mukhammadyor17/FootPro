@@ -2,11 +2,18 @@
 const auth = useAuthStore();
 const toast = useToast();
 
-const links = [
+const MANAGER_LINKS = [
   { to: '/cabinet', label: 'Брони', icon: 'i-lucide-calendar-check' },
   { to: '/cabinet/fields', label: 'Поля', icon: 'i-lucide-land-plot' },
   { to: '/cabinet/stadium', label: 'Стадион', icon: 'i-lucide-building-2' },
 ];
+const ADMIN_LINKS = [
+  { to: '/admin', label: 'Стадионы', icon: 'i-lucide-building-2' },
+  { to: '/admin/users', label: 'Менеджеры', icon: 'i-lucide-users' },
+];
+const links = computed(() =>
+  auth.user?.role === 'super_admin' ? ADMIN_LINKS : MANAGER_LINKS
+);
 
 const leaving = ref(false);
 async function logout() {
@@ -49,7 +56,12 @@ async function logout() {
             Выйти
           </button>
         </div>
-        <nav aria-label="Кабинет" class="-mx-2 flex gap-1">
+        <nav
+          :aria-label="
+            auth.user?.role === 'super_admin' ? 'Админка' : 'Кабинет'
+          "
+          class="-mx-2 flex gap-1"
+        >
           <NuxtLink
             v-for="link in links"
             :key="link.to"

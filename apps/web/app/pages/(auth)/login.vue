@@ -21,13 +21,15 @@ async function submit() {
   failed.value = '';
   try {
     await auth.login({ email: state.email.trim(), password: state.password });
-    if (auth.user?.role === 'stadium_manager')
-      await navigateTo(cabinetRedirect(route.query.next));
-    else failed.value = 'Это аккаунт администратора: его раздел ещё не готов.';
+    if (auth.user) await navigateTo(homeFor(auth.user.role, route.query.next));
   } catch (e) {
-    failed.value = [400, 401].includes(errorStatus(e) ?? 0)
-      ? 'Неверный email или пароль'
-      : 'Не удалось войти. Попробуйте ещё раз.';
+    const status = errorStatus(e) ?? 0;
+    failed.value =
+      status === 403
+        ? 'Аккаунт заблокирован администратором FootPro'
+        : [400, 401].includes(status)
+          ? 'Неверный email или пароль'
+          : 'Не удалось войти. Попробуйте ещё раз.';
   } finally {
     loading.value = false;
   }
