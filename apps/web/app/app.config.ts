@@ -1,4 +1,6 @@
 export default defineAppConfig({
+  // Фон главной и страниц входа. Пусто — рисованный стадион; своё фото: '/images/stadium.jpg'.
+  backdrop: { photo: '' },
   ui: {
     colors: {
       primary: 'cta', // главное действие — оранжевый

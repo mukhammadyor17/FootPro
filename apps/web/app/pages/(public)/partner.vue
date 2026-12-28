@@ -7,6 +7,7 @@ import {
 } from '@footpro/shared';
 import type { FormError } from '@nuxt/ui';
 
+definePageMeta({ layout: 'auth' });
 useSeoMeta({
   title: 'Подключить стадион',
   description:
@@ -70,7 +71,7 @@ async function submit() {
 </script>
 
 <template>
-  <UContainer class="max-w-md py-8">
+  <div>
     <UEmpty
       v-if="sent"
       icon="i-lucide-circle-check-big"
@@ -87,7 +88,7 @@ async function submit() {
       <UForm
         :state="state"
         :validate="validate"
-        class="mt-6 flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-4"
+        class="mt-6 flex flex-col gap-4"
         @submit="submit"
       >
         <UAlert
@@ -161,5 +162,5 @@ async function submit() {
         >
       </p>
     </template>
-  </UContainer>
+  </div>
 </template>

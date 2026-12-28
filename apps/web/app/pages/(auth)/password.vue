@@ -2,7 +2,7 @@
 import { PASSWORD_MIN_LENGTH } from '@footpro/shared';
 import type { FormError } from '@nuxt/ui';
 
-definePageMeta({ middleware: 'signed-in' });
+definePageMeta({ layout: 'auth', middleware: 'signed-in' });
 useSeoMeta({ title: 'Смена пароля', robots: 'noindex' });
 
 const auth = useAuthStore();
@@ -57,7 +57,7 @@ async function submit() {
 </script>
 
 <template>
-  <UContainer class="max-w-md py-8">
+  <div>
     <h1 class="text-2xl font-extrabold">
       {{ temporary ? 'Придумайте свой пароль' : 'Смена пароля' }}
     </h1>
@@ -71,7 +71,7 @@ async function submit() {
     <UForm
       :state="state"
       :validate="validate"
-      class="mt-6 flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-4"
+      class="mt-6 flex flex-col gap-4"
       @submit="submit"
     >
       <UAlert
@@ -126,5 +126,5 @@ async function submit() {
         >Сменить пароль</UButton
       >
     </UForm>
-  </UContainer>
+  </div>
 </template>

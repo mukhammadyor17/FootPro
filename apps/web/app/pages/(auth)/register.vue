@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FormError } from '@nuxt/ui';
 
+definePageMeta({ layout: 'auth' });
 useSeoMeta({ title: 'Разместить стадион' });
 
 const auth = useAuthStore();
@@ -47,7 +48,7 @@ async function submit() {
 </script>
 
 <template>
-  <UContainer class="max-w-md py-8">
+  <div>
     <h1 class="text-2xl font-extrabold">Разместить стадион</h1>
     <p class="mt-1 text-stone-600">
       Создайте кабинет, добавьте стадион и поля. После проверки стадион появится
@@ -56,7 +57,7 @@ async function submit() {
     <UForm
       :state="state"
       :validate="validate"
-      class="mt-6 flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-4"
+      class="mt-6 flex flex-col gap-4"
       @submit="submit"
     >
       <UAlert
@@ -124,5 +125,5 @@ async function submit() {
         >Войти</NuxtLink
       >
     </p>
-  </UContainer>
+  </div>
 </template>

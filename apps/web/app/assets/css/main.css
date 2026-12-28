@@ -83,3 +83,10 @@
 .on-dark :focus-visible {
   outline-color: #fff;
 }
+
+/* Плавная прокрутка к разделам главной; кто просил меньше движения — без анимации. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
