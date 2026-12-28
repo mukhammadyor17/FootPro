@@ -61,9 +61,9 @@
   --color-cta-200: #fbcfb3;
   --color-cta-300: #f7b086;
   --color-cta-400: #f2925c;
-  --color-cta-500: #ed783a;  /* кнопка «Забронировать» */
-  --color-cta-600: #d95a16;  /* hover */
-  --color-cta-700: #bf4a10;
+  --color-cta-500: #ed783a;  /* цвет логотипа: иконки, акценты */
+  --color-cta-600: #d95a16;  /* кнопка «Забронировать» */
+  --color-cta-700: #bf4a10;  /* hover */
   --color-cta-800: #86370e;
   --color-cta-900: #6b2e10;
   --color-cta-950: #3a1606;

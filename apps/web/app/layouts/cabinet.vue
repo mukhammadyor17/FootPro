@@ -24,6 +24,17 @@ const isActive = (to: string) =>
   route.path === to ||
   (to !== '/admin' && to !== '/cabinet' && route.path.startsWith(`${to}/`));
 
+// На телефоне меню прокручивается вбок — активный раздел держим на виду.
+const nav = useTemplateRef<HTMLElement>('nav');
+function showActive() {
+  const el = nav.value;
+  const active = el?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (!el || !active) return;
+  el.scrollLeft = active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2;
+}
+onMounted(showActive);
+watch(() => route.path, showActive, { flush: 'post' });
+
 const leaving = ref(false);
 async function logout() {
   leaving.value = true;
@@ -76,10 +87,11 @@ async function logout() {
           </div>
         </div>
         <nav
+          ref="nav"
           :aria-label="
             auth.user?.role === 'super_admin' ? 'Админка' : 'Кабинет'
           "
-          class="-mx-4 flex gap-1 overflow-x-auto px-2"
+          class="relative -mx-4 flex gap-1 overflow-x-auto px-2 [scrollbar-width:none]"
         >
           <NuxtLink
             v-for="link in links"

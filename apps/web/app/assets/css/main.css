@@ -65,7 +65,9 @@
 
 /* Точные статусные оттенки для компонентов U* (светлая тема). */
 :root {
-  --ui-primary: var(--color-cta-600); /* темнее логотипа: белый текст читается лучше */
+  --ui-primary: var(
+    --color-cta-600
+  ); /* темнее логотипа: белый текст читается лучше */
   --ui-success: var(--color-slot-free);
   --ui-warning: var(--color-slot-pending);
   --ui-error: var(--color-slot-rejected);
