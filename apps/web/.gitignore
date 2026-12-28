@@ -22,3 +22,6 @@ logs
 .env
 .env.*
 !.env.example
+
+# Файлы на удаление (перемещены Claude, ждут подтверждения)
+_to_delete
