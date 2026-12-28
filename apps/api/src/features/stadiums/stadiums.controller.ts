@@ -5,6 +5,8 @@ import {
   Param,
   Patch,
   Controller,
+  HttpCode,
+  HttpStatus,
   UseGuards,
   NotFoundException,
 } from '@nestjs/common';
@@ -53,6 +55,13 @@ export class StadiumsController {
     @Body() dto: UpdateStadiumDto,
   ) {
     return this.stadiumsService.updateForManager(user.id, dto);
+  }
+
+  /** Отклонённый стадион — снова на модерацию. */
+  @Post('me/resubmit')
+  @HttpCode(HttpStatus.OK)
+  resubmit(@CurrentUser() user: CurrentUserPayload) {
+    return this.stadiumsService.resubmitForManager(user.id);
   }
 
   @Patch(':id/approve')

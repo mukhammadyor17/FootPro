@@ -102,6 +102,19 @@ export class StadiumsService {
     return this.stadiumsRepository.save(stadium);
   }
 
+  async resubmitForManager(managerId: string): Promise<Stadium> {
+    const stadium = await this.findByManagerId(managerId);
+    if (!stadium) {
+      throw new NotFoundException('Stadium not found');
+    }
+    if (stadium.status !== StadiumStatus.REJECTED) {
+      throw new ConflictException('Only rejected stadiums can be resubmitted');
+    }
+
+    stadium.status = StadiumStatus.PENDING;
+    return this.stadiumsRepository.save(stadium);
+  }
+
   async approve(id: string, approvedById: string): Promise<Stadium> {
     const stadium = await this.findById(id);
     if (!stadium) {

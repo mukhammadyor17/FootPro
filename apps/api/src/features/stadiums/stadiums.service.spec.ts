@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { StadiumsService } from './stadiums.service';
 import { Stadium } from './entities/stadium.entity';
@@ -81,4 +81,29 @@ describe('StadiumsService.updateForManager', () => {
       service.updateForManager('manager-1', { name: 'Арена' }),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
+});
+
+describe('StadiumsService.resubmitForManager', () => {
+  const resubmit = (status: StadiumStatus) => {
+    const repository = {
+      findOneBy: jest.fn().mockResolvedValue({ id: 'stadium-1', status }),
+      save: jest.fn((stadium: Stadium) => Promise.resolve(stadium)),
+    };
+    return new StadiumsService(
+      repository as unknown as Repository<Stadium>,
+    ).resubmitForManager('manager-1');
+  };
+
+  it('возвращает отклонённый стадион на модерацию', async () => {
+    expect((await resubmit(StadiumStatus.REJECTED)).status).toBe(
+      StadiumStatus.PENDING,
+    );
+  });
+
+  it.each([StadiumStatus.PENDING, StadiumStatus.APPROVED])(
+    '409 для статуса %s',
+    async (status) => {
+      await expect(resubmit(status)).rejects.toBeInstanceOf(ConflictException);
+    },
+  );
 });
