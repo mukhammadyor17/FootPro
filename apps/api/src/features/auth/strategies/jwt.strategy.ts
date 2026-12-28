@@ -1,32 +1,40 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { UserRole } from '../../../shared/enums/user-role.enum';
+import type { CurrentUserPayload } from '../../../shared/decorators/current-user.decorator';
+import { UsersService } from '../../users/users.service';
+import { readSessionCookie } from '../session-cookie';
 
 interface JwtPayload {
   sub: string;
-  email: string;
-  username: string;
-  role: UserRole;
 }
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor() {
+  constructor(private readonly usersService: UsersService) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      // Фронт — cookie, Swagger и тесты — заголовок Authorization.
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        ExtractJwt.fromAuthHeaderAsBearerToken(),
+        readSessionCookie,
+      ]),
       ignoreExpiration: false,
       // Гарантирован validateEnv() в main.ts, вызывается до старта Nest-приложения
       secretOrKey: process.env.JWT_SECRET!,
     });
   }
 
-  validate(payload: JwtPayload) {
+  /** Пользователь читается из базы: удалённый или сменивший роль теряет доступ сразу. */
+  async validate(payload: JwtPayload): Promise<CurrentUserPayload> {
+    const user = await this.usersService.findById(payload.sub);
+    if (!user) {
+      throw new UnauthorizedException();
+    }
     return {
-      id: payload.sub,
-      email: payload.email,
-      username: payload.username,
-      role: payload.role,
+      id: user.id,
+      email: user.email,
+      username: user.username,
+      role: user.role,
     };
   }
 }

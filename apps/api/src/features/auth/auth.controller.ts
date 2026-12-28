@@ -1,5 +1,6 @@
 import {
   Get,
+  Res,
   Post,
   Body,
   HttpCode,
@@ -7,12 +8,19 @@ import {
   HttpStatus,
   Controller,
 } from '@nestjs/common';
+import type { AuthUser } from '@footpro/shared';
+import type { Response } from 'express';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
 import {
   CurrentUser,
   type CurrentUserPayload,
 } from '../../shared/decorators/current-user.decorator';
+import {
+  SESSION_COOKIE,
+  SESSION_TTL_SECONDS,
+  sessionCookieOptions,
+} from './session-cookie';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -29,14 +37,28 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  login(@Body() dto: LoginDto) {
-    return this.authService.login(dto);
+  async login(
+    @Body() dto: LoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.authService.login(dto);
+    res.cookie(SESSION_COOKIE, result.access_token, {
+      ...sessionCookieOptions(),
+      maxAge: SESSION_TTL_SECONDS * 1000,
+    });
+    return result;
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  logout(@Res({ passthrough: true }) res: Response): void {
+    res.clearCookie(SESSION_COOKIE, sessionCookieOptions());
   }
 
   @Get('me')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  me(@CurrentUser() user: CurrentUserPayload) {
+  me(@CurrentUser() user: CurrentUserPayload): AuthUser {
     return user;
   }
 }
