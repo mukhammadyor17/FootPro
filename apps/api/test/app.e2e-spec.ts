@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
+import { setupApp } from './../src/setup-app';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
@@ -13,6 +14,7 @@ describe('AppController (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    setupApp(app);
     await app.init();
   });
 
@@ -20,10 +22,10 @@ describe('AppController (e2e)', () => {
     await app.close();
   });
 
-  it('/ (GET) redirects to Swagger UI', () => {
+  it('/api (GET) redirects to Swagger UI', () => {
     return request(app.getHttpServer())
-      .get('/')
+      .get('/api')
       .expect(302)
-      .expect('Location', '/api');
+      .expect('Location', '/api/docs');
   });
 });

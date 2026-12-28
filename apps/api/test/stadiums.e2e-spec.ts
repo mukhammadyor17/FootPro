@@ -1,11 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import * as bcrypt from 'bcrypt';
 import { DataSource } from 'typeorm';
 import { AppModule } from './../src/app.module';
-import { HttpExceptionFilter } from './../src/core/filters/http-exception.filter';
+import { setupApp } from './../src/setup-app';
 import { UsersService } from './../src/features/users/users.service';
 
 describe('Stadiums (e2e) — moderation', () => {
@@ -27,10 +27,10 @@ describe('Stadiums (e2e) — moderation', () => {
 
   const register = async (email: string, username: string) => {
     await request(app.getHttpServer())
-      .post('/auth/register')
+      .post('/api/auth/register')
       .send({ email, password, username });
     const loginResponse = await request(app.getHttpServer())
-      .post('/auth/login')
+      .post('/api/auth/login')
       .send({ email, password });
     const { access_token } = loginResponse.body as { access_token: string };
     return access_token;
@@ -42,10 +42,7 @@ describe('Stadiums (e2e) — moderation', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, transform: true }),
-    );
-    app.useGlobalFilters(new HttpExceptionFilter());
+    setupApp(app);
     await app.init();
 
     dataSource = moduleFixture.get(DataSource);
@@ -72,7 +69,7 @@ describe('Stadiums (e2e) — moderation', () => {
     superAdminId = superAdmin.id;
 
     const loginResponse = await request(app.getHttpServer())
-      .post('/auth/login')
+      .post('/api/auth/login')
       .send({ email: superAdminEmail, password });
     ({ access_token: superAdminToken } = loginResponse.body as {
       access_token: string;
@@ -92,7 +89,7 @@ describe('Stadiums (e2e) — moderation', () => {
 
   it('manager A creates a stadium, which starts pending', async () => {
     const response = await request(app.getHttpServer())
-      .post('/stadiums')
+      .post('/api/stadiums')
       .set('Authorization', `Bearer ${managerAToken}`)
       .send({ name: 'Moderation Arena', address: 'Test address' });
 
@@ -103,14 +100,14 @@ describe('Stadiums (e2e) — moderation', () => {
   });
 
   it('does not list the pending stadium publicly', async () => {
-    const response = await request(app.getHttpServer()).get('/stadiums');
+    const response = await request(app.getHttpServer()).get('/api/stadiums');
     const body = response.body as Array<{ id: string }>;
     expect(body.find((s) => s.id === stadiumId)).toBeUndefined();
   });
 
   it('rejects approval attempted by a non-super_admin (403)', async () => {
     const response = await request(app.getHttpServer())
-      .patch(`/stadiums/${stadiumId}/approve`)
+      .patch(`/api/stadiums/${stadiumId}/approve`)
       .set('Authorization', `Bearer ${managerBToken}`);
 
     expect(response.status).toBe(403);
@@ -118,7 +115,7 @@ describe('Stadiums (e2e) — moderation', () => {
 
   it('rejects a second stadium from the same manager (409)', async () => {
     const response = await request(app.getHttpServer())
-      .post('/stadiums')
+      .post('/api/stadiums')
       .set('Authorization', `Bearer ${managerAToken}`)
       .send({ name: 'Second Arena', address: 'Another address' });
 
@@ -127,7 +124,7 @@ describe('Stadiums (e2e) — moderation', () => {
 
   it('super_admin approves the stadium', async () => {
     const response = await request(app.getHttpServer())
-      .patch(`/stadiums/${stadiumId}/approve`)
+      .patch(`/api/stadiums/${stadiumId}/approve`)
       .set('Authorization', `Bearer ${superAdminToken}`);
 
     expect(response.status).toBe(200);
@@ -136,7 +133,7 @@ describe('Stadiums (e2e) — moderation', () => {
   });
 
   it('now lists the stadium publicly without moderation fields', async () => {
-    const response = await request(app.getHttpServer()).get('/stadiums');
+    const response = await request(app.getHttpServer()).get('/api/stadiums');
     const body = response.body as Array<Record<string, unknown>>;
     const item = body.find((s) => s.id === stadiumId);
     expect(item).toBeDefined();
@@ -148,7 +145,7 @@ describe('Stadiums (e2e) — moderation', () => {
 
   it('serves the public profile by id', async () => {
     const response = await request(app.getHttpServer()).get(
-      `/stadiums/${stadiumId}`,
+      `/api/stadiums/${stadiumId}`,
     );
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({
@@ -161,7 +158,7 @@ describe('Stadiums (e2e) — moderation', () => {
 
   it('keeps GET /stadiums/me routed to the manager endpoint', async () => {
     const response = await request(app.getHttpServer())
-      .get('/stadiums/me')
+      .get('/api/stadiums/me')
       .set('Authorization', `Bearer ${managerAToken}`);
     expect(response.status).toBe(200);
     expect((response.body as { id: string }).id).toBe(stadiumId);

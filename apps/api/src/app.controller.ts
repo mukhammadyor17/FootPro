@@ -6,9 +6,9 @@ export class AppController {
   constructor() {}
 
   @Get()
-  @Redirect('/api')
+  @Redirect('/api/docs')
   @ApiExcludeEndpoint()
   redirectToSwagger() {
-    return { url: '/api' };
+    return { url: '/api/docs' };
   }
 }

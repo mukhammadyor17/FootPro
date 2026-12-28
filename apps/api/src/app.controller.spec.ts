@@ -14,7 +14,7 @@ describe('AppController', () => {
 
   describe('root', () => {
     it('redirects to the Swagger UI', () => {
-      expect(appController.redirectToSwagger()).toEqual({ url: '/api' });
+      expect(appController.redirectToSwagger()).toEqual({ url: '/api/docs' });
     });
   });
 });

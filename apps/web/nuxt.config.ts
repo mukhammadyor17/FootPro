@@ -31,14 +31,14 @@ export default defineNuxtConfig({
     fallback: 'light',
   },
 
-  // Бэкенд (NestJS) по умолчанию слушает :3000, поэтому фронт в dev — на :3001.
+  // API в dev слушает :3001.
   devServer: {
-    port: 3001,
+    port: 3000,
   },
 
   runtimeConfig: {
     // Куда server/api/[...path].ts проксирует /api/**. Переопределяется NUXT_API_UPSTREAM.
-    apiUpstream: 'http://localhost:3000',
+    apiUpstream: 'http://localhost:3001',
     public: {
       apiBase: '/api',
     },

@@ -1,10 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 import { AppModule } from './../src/app.module';
-import { HttpExceptionFilter } from './../src/core/filters/http-exception.filter';
+import { setupApp } from './../src/setup-app';
 
 describe('Bookings (e2e) — public booking flow', () => {
   let app: INestApplication<App>;
@@ -23,7 +23,7 @@ describe('Bookings (e2e) — public booking flow', () => {
 
   const book = (overrides: Record<string, unknown> = {}) =>
     request(app.getHttpServer())
-      .post('/bookings')
+      .post('/api/bookings')
       .send({
         fieldId,
         customerName: 'Ержан',
@@ -38,26 +38,23 @@ describe('Bookings (e2e) — public booking flow', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, transform: true }),
-    );
-    app.useGlobalFilters(new HttpExceptionFilter());
+    setupApp(app);
     await app.init();
     dataSource = moduleFixture.get(DataSource);
 
     await request(app.getHttpServer())
-      .post('/auth/register')
+      .post('/api/auth/register')
       .send({ email, password, username });
 
     const loginResponse = await request(app.getHttpServer())
-      .post('/auth/login')
+      .post('/api/auth/login')
       .send({ email, password });
     const { access_token: token } = loginResponse.body as {
       access_token: string;
     };
 
     const stadiumResponse = await request(app.getHttpServer())
-      .post('/stadiums')
+      .post('/api/stadiums')
       .set('Authorization', `Bearer ${token}`)
       .send({
         name: 'E2E Arena',
@@ -68,7 +65,7 @@ describe('Bookings (e2e) — public booking flow', () => {
     ({ id: stadiumId } = stadiumResponse.body as { id: string });
 
     const fieldResponse = await request(app.getHttpServer())
-      .post('/fields')
+      .post('/api/fields')
       .set('Authorization', `Bearer ${token}`)
       .send({
         name: 'E2E Field',
@@ -90,10 +87,10 @@ describe('Bookings (e2e) — public booking flow', () => {
 
   it('hides fields and availability of a pending stadium', async () => {
     const fields = await request(app.getHttpServer()).get(
-      `/stadiums/${stadiumId}/fields`,
+      `/api/stadiums/${stadiumId}/fields`,
     );
     const availability = await request(app.getHttpServer()).get(
-      `/stadiums/${stadiumId}/availability?date=${date}`,
+      `/api/stadiums/${stadiumId}/availability?date=${date}`,
     );
     expect(fields.status).toBe(404);
     expect(availability.status).toBe(404);
@@ -138,7 +135,7 @@ describe('Bookings (e2e) — public booking flow', () => {
 
   it('shows the day availability in local time for all fields', async () => {
     const response = await request(app.getHttpServer()).get(
-      `/stadiums/${stadiumId}/availability?date=${date}`,
+      `/api/stadiums/${stadiumId}/availability?date=${date}`,
     );
     expect(response.status).toBe(200);
     const body = response.body as {
@@ -157,7 +154,7 @@ describe('Bookings (e2e) — public booking flow', () => {
 
   it('returns the public booking status by id', async () => {
     const response = await request(app.getHttpServer()).get(
-      `/bookings/${bookingId}`,
+      `/api/bookings/${bookingId}`,
     );
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({
@@ -173,10 +170,10 @@ describe('Bookings (e2e) — public booking flow', () => {
 
   it('returns 404 for an unknown booking and 400 for a malformed id', async () => {
     const unknown = await request(app.getHttpServer()).get(
-      '/bookings/00000000-0000-4000-8000-000000000000',
+      '/api/bookings/00000000-0000-4000-8000-000000000000',
     );
     const malformed = await request(app.getHttpServer()).get(
-      '/bookings/not-a-uuid',
+      '/api/bookings/not-a-uuid',
     );
     expect(unknown.status).toBe(404);
     expect(malformed.status).toBe(400);
