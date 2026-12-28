@@ -1,5 +1,5 @@
+<!-- Вход, регистрация, пароль, заявка: карточка поверх ночного стадиона -->
 <template>
-  <!-- Вход, регистрация, пароль, заявка: карточка поверх ночного стадиона -->
   <div class="relative isolate flex min-h-dvh flex-col text-stone-900">
     <div class="fixed inset-0 -z-10">
       <StadiumBackground />

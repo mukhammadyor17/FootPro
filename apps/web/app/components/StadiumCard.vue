@@ -37,7 +37,7 @@ const location = computed(() =>
           />
           {{
             soldOut
-              ? 'Сегодня всё занято'
+              ? 'На сегодня мест нет'
               : `Свободно сегодня: ${stadium.freeToday.length}`
           }}
         </span>

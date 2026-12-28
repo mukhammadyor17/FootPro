@@ -14,10 +14,11 @@ function lamps(
   from: [number, number],
   to: [number, number],
   count: number,
-  size: [number, number]
+  size: [number, number],
+  k = 1.7
 ) {
   return Array.from({ length: count }, (_, i) => {
-    const t = 1 - (1 - i / (count - 1)) ** 1.7;
+    const t = 1 - (1 - i / (count - 1)) ** k;
     return {
       x: round(from[0] + (to[0] - from[0]) * t),
       y: round(from[1] + (to[1] - from[1]) * t),
@@ -26,9 +27,9 @@ function lamps(
   });
 }
 const lights = [
-  ...lamps([-10, 214], [352, 606], 20, [7.5, 2.4]),
-  ...lamps([1610, 262], [1232, 606], 18, [7, 2.4]),
-  ...lamps([372, 612], [1212, 612], 34, [2, 2]),
+  ...lamps([-10, 214], [352, 606], 26, [6.5, 2]),
+  ...lamps([1610, 262], [1232, 606], 24, [6, 2]),
+  ...lamps([372, 612], [1212, 612], 40, [1.8, 1.8], 1),
 ];
 
 // Поле: ближний край внизу экрана, дальний — у трибуны. v: 0 — ближний, 1 — дальний.
@@ -61,18 +62,18 @@ const circle = Array.from({ length: 49 }, (_, i) => {
       <defs>
         <linearGradient :id="id('sky')" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" class="[stop-color:var(--color-brand-950)]" />
-          <stop offset="0.75" class="[stop-color:var(--color-brand-800)]" />
+          <stop offset="0.8" class="[stop-color:var(--color-brand-900)]" />
         </linearGradient>
         <radialGradient :id="id('lamp')">
           <stop offset="0" stop-color="white" stop-opacity="0.95" />
-          <stop offset="0.18" stop-color="white" stop-opacity="0.45" />
+          <stop offset="0.18" stop-color="white" stop-opacity="0.5" />
           <stop offset="1" stop-color="white" stop-opacity="0" />
         </radialGradient>
         <radialGradient :id="id('haze')">
           <stop
             offset="0"
             class="[stop-color:var(--color-brand-200)]"
-            stop-opacity="0.38"
+            stop-opacity="0.5"
           />
           <stop
             offset="1"
@@ -89,7 +90,7 @@ const circle = Array.from({ length: 49 }, (_, i) => {
           <stop
             offset="1"
             class="[stop-color:var(--color-brand-950)]"
-            stop-opacity="0.8"
+            stop-opacity="0.45"
           />
         </linearGradient>
         <filter :id="id('blur')" x="-50%" y="-50%" width="200%" height="200%">
@@ -153,7 +154,7 @@ const circle = Array.from({ length: 49 }, (_, i) => {
         v-for="(s, i) in stripes"
         :key="i"
         :points="s.points"
-        :class="s.light ? 'fill-brand-600' : 'fill-brand-700'"
+        :class="s.light ? 'fill-brand-500' : 'fill-brand-600'"
       />
       <g fill="none" stroke="white" stroke-opacity="0.55" stroke-width="2.5">
         <polygon :points="quad(1.05, -0.1, 0.97)" />
@@ -177,7 +178,7 @@ const circle = Array.from({ length: 49 }, (_, i) => {
           :key="i"
           :cx="l.x"
           :cy="l.y"
-          :r="l.r * 6"
+          :r="l.r * 9"
         />
       </g>
       <g fill="white">
@@ -191,7 +192,7 @@ const circle = Array.from({ length: 49 }, (_, i) => {
       </g>
       <rect y="640" width="1600" height="260" :fill="`url(#${id('near')})`" />
     </svg>
-    <!-- Затемнение: белый текст поверх читается при любом фоне -->
-    <div class="absolute inset-0 bg-brand-950/35" />
+    <!-- Затемнение: белый текст поверх фото читается при любом кадре -->
+    <div v-if="photo" class="absolute inset-0 bg-brand-950/50" />
   </div>
 </template>

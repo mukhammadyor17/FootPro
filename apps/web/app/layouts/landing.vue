@@ -12,7 +12,7 @@ const links = [
 <template>
   <div class="flex min-h-dvh flex-col bg-stone-50 text-stone-900">
     <header
-      class="on-dark fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-brand-900/75 backdrop-blur-md"
+      class="on-dark fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-brand-900/90 backdrop-blur-md"
     >
       <UContainer class="flex h-14 items-center justify-between gap-4">
         <NuxtLink
