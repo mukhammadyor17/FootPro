@@ -19,8 +19,10 @@ pnpm dev
 - Фронт — http://localhost:3000
 - API — http://localhost:3001/api, проверка — `/api/health`, Swagger — `/api/docs`
 
-Каталог сначала пуст. Через Swagger: зарегистрировать менеджера, создать стадион и поле,
-затем одобрить стадион под супер-админом.
+Каталог сначала пуст. Кабинет — http://localhost:3000/register: создать аккаунт, стадион и поле.
+Админки пока нет, поэтому одобрить стадион нужно через Swagger: войти супер-админом
+(`POST /auth/login`) и вызвать `PATCH /stadiums/:id/approve`. Cookie у `localhost` общая для всех портов,
+поэтому после этого войдите в кабинет заново.
 
 Можно работать и со своим Postgres: поменять `DB_*` в `apps/api/.env`. Нужно расширение `btree_gist`.
 
@@ -33,6 +35,7 @@ pnpm dev
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | подключение к Postgres |
 | `PORT` | порт API, по умолчанию 3001 |
 | `JWT_SECRET` | подпись токенов, от 16 символов |
+| `COOKIE_SECURE` | `true` на сервере с HTTPS: cookie входа только по HTTPS |
 | `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` | только для сида супер-админа |
 
 `apps/web/.env` необязателен: `NUXT_API_UPSTREAM` — адрес API, по умолчанию `http://localhost:3001`.

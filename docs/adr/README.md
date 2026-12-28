@@ -25,3 +25,4 @@
 | 0005 | [Типы API в packages/shared](0005-shared-types.md) | принято |
 | 0006 | [Порты, префикс /api и прокси Nuxt](0006-ports-and-proxy.md) | принято |
 | 0007 | [Объекты схемы описаны в entity](0007-schema-in-entities.md) | принято |
+| 0008 | [Вход: JWT в httpOnly-cookie без таблицы сессий](0008-session-cookie.md) | принято |
