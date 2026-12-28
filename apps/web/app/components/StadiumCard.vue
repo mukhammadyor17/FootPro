@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DISTRICT_LABELS, type StadiumListItem } from '#shared/types/api';
+import { DISTRICT_LABELS, type StadiumListItem } from '@footpro/shared';
 
 const props = defineProps<{ stadium: StadiumListItem }>();
 

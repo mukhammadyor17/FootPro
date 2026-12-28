@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Slot } from '#shared/types/api';
+import type { Slot } from '@footpro/shared';
 
 const props = defineProps<{ slots: Slot[]; conflictStart?: string | null }>();
 const model = defineModel<string | null>({ default: null });

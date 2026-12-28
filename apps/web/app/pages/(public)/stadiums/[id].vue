@@ -7,7 +7,7 @@ import {
   type CreatedBooking,
   type PublicField,
   type StadiumDetails,
-} from '#shared/types/api';
+} from '@footpro/shared';
 
 const route = useRoute();
 const router = useRouter();

@@ -4,7 +4,7 @@ import {
   DISTRICT_LABELS,
   type District,
   type StadiumListItem,
-} from '#shared/types/api';
+} from '@footpro/shared';
 
 useSeoMeta({ title: 'Свободные поля сегодня' });
 

@@ -1,3 +1,4 @@
+import type { Slot as DaySlot, SlotStatus } from '@footpro/shared';
 import { Booking } from './entities/booking.entity';
 import { BookingStatus } from './entities/booking-status.enum';
 import {
@@ -6,22 +7,7 @@ import {
   toStadiumLocal,
 } from '../../shared/utils/stadium-time';
 
-/**
- * Состояние часового слота для публичной сетки:
- * - free     — можно бронировать
- * - reserved — есть бронь в статусе reserved (ждёт подтверждения)
- * - busy     — есть подтверждённая бронь
- * - past     — слот уже начался; клиент время не вычисляет
- */
-export type SlotStatus = 'free' | 'reserved' | 'busy' | 'past';
-
-export interface DaySlot {
-  /** Локальное время стадиона, `HH:mm`. */
-  start: string;
-  end: string;
-  status: SlotStatus;
-  price: number;
-}
+export type { DaySlot, SlotStatus };
 
 type SlotBooking = Pick<Booking, 'startTime' | 'endTime' | 'status'>;
 

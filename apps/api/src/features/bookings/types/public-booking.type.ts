@@ -1,25 +1,10 @@
-import { BookingStatus } from '../entities/booking-status.enum';
+import type { PublicBooking as PublicBookingContract } from '@footpro/shared';
+
+type DateFields = 'reservedUntil' | 'createdAt';
 
 /**
  * Публичный статус брони по ссылке /bookings/:id (UUID работает как токен доступа).
- * Дата и время — локальные для стадиона.
+ * Контракт — в @footpro/shared; здесь моменты времени ещё Date, в JSON они станут ISO-строками.
  */
-export interface PublicBooking {
-  id: string;
-  status: BookingStatus;
-  stadium: {
-    id: string;
-    name: string;
-    address: string;
-    phone: string | null;
-  };
-  field: { id: string; name: string };
-  date: string;
-  start: string;
-  end: string;
-  price: number;
-  customerName: string;
-  customerPhone: string;
-  reservedUntil: Date;
-  createdAt: Date;
-}
+export type PublicBooking = Omit<PublicBookingContract, DateFields> &
+  Record<DateFields, Date>;

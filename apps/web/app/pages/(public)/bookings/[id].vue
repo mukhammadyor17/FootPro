@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PublicBooking } from '#shared/types/api';
+import type { PublicBooking } from '@footpro/shared';
 
 useSeoMeta({ title: 'Статус брони', robots: 'noindex' });
 

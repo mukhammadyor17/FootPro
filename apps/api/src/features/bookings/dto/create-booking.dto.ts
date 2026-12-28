@@ -1,3 +1,4 @@
+import type { CreateBookingDto as CreateBookingContract } from '@footpro/shared';
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsISO8601,
@@ -7,7 +8,7 @@ import {
   MinLength,
 } from 'class-validator';
 
-export class CreateBookingDto {
+export class CreateBookingDto implements CreateBookingContract {
   @ApiProperty({ description: 'ID поля, которое бронируют' })
   @IsUUID()
   fieldId: string;

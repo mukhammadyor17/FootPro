@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { BookingStatus, PublicBooking } from '#shared/types/api';
+import type { BookingStatus, PublicBooking } from '@footpro/shared';
 
 const props = defineProps<{ booking: PublicBooking }>();
 defineEmits<{ expired: [] }>();
