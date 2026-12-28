@@ -28,7 +28,7 @@ setup-app.ts — префикс /api, валидация, фильтр ошиб�
 - Статусы: `reserved → confirmed | expired | cancelled`
 - Бронь создаётся публично (`POST /bookings`) со статусом `reserved` и `reservedUntil = min(now + 1h, startTime)`
 - `POST /bookings` отклоняет (400) слот в прошлом / уже начавшийся, не с начала часа, вне часов работы (08:00–23:00 по времени стадиона); поле должно быть активным, а стадион — `approved`
-- Подтверждение (`PATCH /bookings/:id/confirm`) — только под JWT guard (админ)
+- Подтверждение (`PATCH /bookings/:id/confirm`) — только под JWT guard, владелец стадиона; просроченную `reserved` подтвердить нельзя (409), даже до запуска cron
 - Cron (`bookings.cron.ts`) переводит просроченные `reserved` брони в `expired`
 - Цена (`booking.price`) копируется из `field.pricePerHour` в момент создания брони и больше не пересчитывается
 

@@ -83,11 +83,9 @@ export class BookingsService {
     }
 
     // Cron переводит просрочку раз в минуту; клиенту показываем фактическое состояние сразу.
-    const status =
-      booking.status === BookingStatus.RESERVED &&
-      booking.reservedUntil.getTime() <= now.getTime()
-        ? BookingStatus.EXPIRED
-        : booking.status;
+    const status = this.isOverdue(booking, now)
+      ? BookingStatus.EXPIRED
+      : booking.status;
 
     const start = toStadiumLocal(booking.startTime);
     return {
@@ -111,11 +109,19 @@ export class BookingsService {
     };
   }
 
-  async confirm(managerId: string, bookingId: string): Promise<Booking> {
+  async confirm(
+    managerId: string,
+    bookingId: string,
+    now = new Date(),
+  ): Promise<Booking> {
     const booking = await this.findOwnBooking(managerId, bookingId);
 
     if (booking.status !== BookingStatus.RESERVED) {
       throw new ConflictException('Only reserved bookings can be confirmed');
+    }
+    // Срок вышел, но cron ещё не снял бронь: для игрока она уже expired.
+    if (this.isOverdue(booking, now)) {
+      throw new ConflictException('Reservation has expired');
     }
 
     booking.status = BookingStatus.CONFIRMED;
@@ -230,6 +236,13 @@ export class BookingsService {
         reservedUntil: LessThan(new Date()),
       },
       { status: BookingStatus.EXPIRED },
+    );
+  }
+
+  private isOverdue(booking: Booking, now: Date): boolean {
+    return (
+      booking.status === BookingStatus.RESERVED &&
+      booking.reservedUntil.getTime() <= now.getTime()
     );
   }
 

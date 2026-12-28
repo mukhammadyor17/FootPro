@@ -21,4 +21,4 @@
 | `PATCH /fields/:id`, `DELETE /fields/:id` | JWT, владелец | изменить или удалить поле |
 | `POST /bookings` | все | создать бронь; 409 — слот занят |
 | `GET /bookings/:id` | все, UUID как токен | статус брони |
-| `PATCH /bookings/:id/confirm`, `/cancel` | JWT, владелец | подтвердить или отменить |
+| `PATCH /bookings/:id/confirm`, `/cancel` | JWT, владелец | подтвердить или отменить; 409 — срок подтверждения истёк |

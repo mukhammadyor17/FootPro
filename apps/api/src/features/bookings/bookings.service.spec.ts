@@ -233,6 +233,23 @@ describe('BookingsService', () => {
       ).rejects.toBeInstanceOf(ConflictException);
     });
 
+    it.each([
+      ['ровно в момент истечения', 0],
+      ['после истечения, до запуска cron', 1000],
+    ])('не подтверждает бронь %s', async (_, overdueMs) => {
+      const booking = makeBooking({
+        reservedUntil: new Date(Date.now() - overdueMs),
+      });
+      bookingsRepository.findOneBy.mockResolvedValue(booking);
+      fieldsService.findById.mockResolvedValue(field);
+      stadiumsService.findByManagerId.mockResolvedValue(stadium);
+
+      await expect(
+        service.confirm(stadium.managerId, booking.id),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(bookingsRepository.save).not.toHaveBeenCalled();
+    });
+
     it('confirms a reserved booking owned by the caller', async () => {
       const booking = makeBooking();
       bookingsRepository.findOneBy.mockResolvedValue(booking);
