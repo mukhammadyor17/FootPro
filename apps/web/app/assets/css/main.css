@@ -30,8 +30,8 @@
   --color-cta-300: #f7b086;
   --color-cta-400: #f2925c;
   --color-cta-500: #ed783a; /* цвет логотипа: иконки, акценты */
-  --color-cta-600: #c9520f; /* кнопка «Забронировать» */
-  --color-cta-700: #a8430c; /* hover */
+  --color-cta-600: #d95a16; /* кнопка «Забронировать» */
+  --color-cta-700: #bf4a10; /* hover */
   --color-cta-800: #86370e;
   --color-cta-900: #6b2e10;
   --color-cta-950: #3a1606;
@@ -65,7 +65,7 @@
 
 /* Точные статусные оттенки для компонентов U* (светлая тема). */
 :root {
-  --ui-primary: var(--color-cta-600); /* белый текст: контраст 4.5 */
+  --ui-primary: var(--color-cta-600); /* темнее логотипа: белый текст читается лучше */
   --ui-success: var(--color-slot-free);
   --ui-warning: var(--color-slot-pending);
   --ui-error: var(--color-slot-rejected);
