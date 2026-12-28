@@ -1,11 +1,6 @@
-# CLAUDE.md
+# CLAUDE.md — бэкенд (apps/api)
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## FootPro
-
-SaaS для стадионов: автоматическое бронирование полей без участия админа в каждом действии.
-Полное ТЗ и план этапов — @docs/plan.md
+Общий контекст — в корневом `CLAUDE.md`, ТЗ — `docs/tz.md`, эндпоинты — `docs/backend/api.md`.
 
 ## Текущее состояние
 
@@ -13,17 +8,16 @@ SaaS для стадионов: автоматическое бронирова�
 
 ## Стек
 
-- Backend: NestJS 11 + TypeORM + PostgreSQL (TypeORM и `pg` ещё не добавлены в зависимости — см. `package.json`)
-- Frontend: Nuxt 4 — отдельный репозиторий `footpro-front` (публичная часть, кабинет менеджера, админка); React Native (mobile) — позже
-- Общие типы: пакет `footpro-shared` (enum-ы, DTO)
+NestJS 11, TypeORM, PostgreSQL 17, CommonJS, Jest (ADR 0001 и 0004). Типы контракта — `@footpro/shared`.
 
-## Целевая структура backend (src/)
+## Структура (src/)
 
 ```
 core/        — конфиг, database module, guard-ы (включая RolesGuard), exception filter (не знает о бизнес-логике)
 shared/      — переиспользуемые DTO/decorators/enums между фичами (включая UserRole)
-features/    — бизнес-модули: auth, users, stadiums, fields, bookings
+features/    — бизнес-модули: auth, users, stadiums, fields, bookings, catalog
 migrations/  — TypeORM миграции
+setup-app.ts — префикс /api, валидация, фильтр ошибок: общие для main.ts и e2e
 ```
 
 Каждая фича в `features/` — самостоятельный NestJS-модуль (controller + service + entity + dto).
@@ -66,7 +60,7 @@ migrations/  — TypeORM миграции
 ## Роли и модерация
 
 - Роли: `super_admin` (ровно один, `isSystem: true`) и `stadium_manager` (много, создаются через `POST /auth/register`)
-- Публичная регистрация не может создать `super_admin` — только сид-скрипт `npm run db:seed:super-admin` (идемпотентный, email/пароль из `SUPER_ADMIN_EMAIL`/`SUPER_ADMIN_PASSWORD`)
+- Публичная регистрация не может создать `super_admin` — только сид-скрипт `pnpm --filter @footpro/api db:seed:super-admin` (идемпотентный, email/пароль из `SUPER_ADMIN_EMAIL`/`SUPER_ADMIN_PASSWORD`)
 - `User.isSystem` защищает единственного супер-админа от удаления и смены `role`/`isSystem`: проверка в `UsersService` (основная) + DB-триггер `trg_protect_system_user` (страховка, не наоборот)
 - Стадион проходит модерацию: `status: pending → approved | rejected`. Создаёт менеджер (`pending`), одобряет/отклоняет только `super_admin` (`PATCH /stadiums/:id/approve|reject`). Публичный `GET /stadiums`/`GET /stadiums/:id` видят только `approved`
 - Guard-ы применяются в порядке `@UseGuards(JwtAuthGuard, RolesGuard)` — `RolesGuard` читает `request.user.role`, который кладёт `JwtAuthGuard`/`JwtStrategy`, поэтому обязан идти вторым
@@ -74,26 +68,23 @@ migrations/  — TypeORM миграции
 
 ## Команды
 
+Из папки `apps/api` (из корня — с `pnpm --filter @footpro/api`). Запуск и окружение — `docs/backend/setup.md`.
+
 ```
-npm run start         # backend в dev-режиме (nodemon + ts-node -r tsconfig-paths/register, watch src/)
-npm run build         # nest build
-npm run start:prod    # node dist/main (после build)
-npm run lint          # eslint --fix по src/apps/libs/test
-npm run format         # prettier --write по src и test
-npm run test           # unit-тесты (jest, rootDir src, *.spec.ts)
-npm run test:watch     # unit-тесты в watch-режиме
-npm run test:cov       # unit-тесты с покрытием
-npm run test:e2e       # e2e (jest, test/*.e2e-spec.ts) — включает тест на конфликт двойного бронирования
-npm run migration:generate -- src/migrations/ИмяМиграции   # сгенерировать миграцию из diff entity/БД
-npm run migration:run                                      # накатить миграции
-npm run migration:revert                                   # откатить последнюю миграцию
-npm run db:drop                                             # ⚠️ дропает всю схему БД — только для локальной разработки
-npm run db:seed:super-admin                                 # идемпотентный сид супер-админа (SUPER_ADMIN_EMAIL/PASSWORD из env)
+pnpm dev                  dev-режим (nodemon + ts-node)
+pnpm build / pnpm start   сборка и запуск собранного
+pnpm lint / lint:fix      ESLint
+pnpm test                 юнит-тесты (src/**/*.spec.ts)
+pnpm test:e2e             e2e на базе footpro_test
+pnpm migration:generate src/migrations/Имя
+pnpm migration:run / migration:revert
+pnpm db:drop              ⚠️ удаляет всю схему БД — только локально
+pnpm db:seed:super-admin  сид супер-админа
 ```
 
-Один тест: `npx jest path/to/file.spec.ts` (unit) или `npx jest --config ./test/jest-e2e.json path/to/file.e2e-spec.ts` (e2e).
+Один тест: `pnpm exec jest path/to/file.spec.ts` или `pnpm exec jest --config ./test/jest-e2e.json path/to/file.e2e-spec.ts`.
 
-⚠️ У `migration:generate` путь — это путь+имя файла, а не просто имя. Без префикса `src/migrations/` TypeORM CLI создаст файл в корне проекта (относительно cwd), а не в папке миграций. Всегда: `npm run migration:generate -- src/migrations/Имя`.
+⚠️ `migration:generate`: путь `src/migrations/` обязателен, а результат нужно прочитать целиком — TypeORM предлагает удалить `no_overlapping_bookings`, внешние ключи и индексы (ADR 0001).
 
 ## Конвенции кода
 
@@ -102,3 +93,5 @@ npm run db:seed:super-admin                                 # идемпотен
 - Ошибки конфликта БД (constraint violation) ловятся в `core/filters/http-exception.filter.ts` и превращаются в HTTP 409
 - Prettier: одинарные кавычки, trailing comma везде (`.prettierrc`)
 - ESLint: `typescript-eslint/recommendedTypeChecked` + prettier; `no-explicit-any` выключен, `no-floating-promises`/`no-unsafe-argument` — warn, а не error
+- `@footpro/shared` — только `import type`: у пакета нет сборки (ADR 0005). Меняешь ответ публичного API или enum — меняй и контракт; совпадение проверяет `src/shared/contract.ts`
+- Новый e2e-тест настраивает приложение через `setupApp(app)`, пути — с `/api`

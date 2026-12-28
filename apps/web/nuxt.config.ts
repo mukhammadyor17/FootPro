@@ -25,7 +25,7 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
-  // Тёмная тема заложена токенами, но включается позже (docs/design-system.md §10).
+  // Тёмная тема заложена токенами, но включается позже (docs/frontend/design-system.md §10).
   colorMode: {
     preference: 'light',
     fallback: 'light',

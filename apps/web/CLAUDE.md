@@ -1,10 +1,12 @@
-# FootPro — фронтенд
+# CLAUDE.md — фронтенд (apps/web)
+
+Общий контекст — в корневом `CLAUDE.md`, ТЗ — `docs/tz.md`.
 
 Маркетплейс бронирования футбольных полей в Шымкенте (Казахстан).
 Анонимный пользователь находит свободный слот и создаёт бронь; менеджер стадиона
 подтверждает или отклоняет её в течение часа, иначе бронь отменяется автоматически.
 
-## Стек (по факту репозитория, не по плану)
+## Стек
 
 | | |
 |---|---|
@@ -13,14 +15,15 @@
 | Стили | **Tailwind CSS v4** — CSS-first конфиг через `@theme`, файла `tailwind.config.js` нет и не будет |
 | Токены | `app/assets/css/main.css` + `app/app.config.ts` (`ui.colors`) |
 | Пакетный менеджер | pnpm 11, Node 22 |
-| Линт | ESLint flat config + `@nuxt/eslint` stylistic |
-| CI | `.github/workflows/ci.yml` — `pnpm lint` + `pnpm typecheck` на каждый push |
+| Линт | ESLint flat config (`@nuxt/eslint`), форматирование — Prettier |
+| Тесты | Vitest, `test/**/*.spec.ts` — пока только `app/utils` |
+| CI | `.github/workflows/ci.yml` в корне — все проверки на каждый push |
 
-Скрипты: `pnpm dev` (порт **3001** — бэк занимает 3000), `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm format`.
+Скрипты: `pnpm dev` (порт **3000**, API — 3001), `pnpm build`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm format`.
 
 ## Документы
 
-- [`docs/design-system.md`](docs/design-system.md) — палитра, токены, состояния компонентов, правила по цвету, форматы данных. **Читать перед любой задачей по вёрстке.**
+- [`docs/frontend/design-system.md`](../../docs/frontend/design-system.md) — палитра, токены, состояния компонентов, правила по цвету, форматы данных. **Читать перед любой задачей по вёрстке.**
 
 ## Архитектура (целевая)
 
@@ -72,17 +75,13 @@ app/pages/
 
 ## API
 
-- Бэкенд — NestJS, репозиторий `footpro` (Backend). Публичные эндпоинты — `features/catalog` и `GET /bookings/:id`, описаны в его `CLAUDE.md`.
-- Типы контракта — `shared/types/api.ts`; при изменении DTO на бэке править здесь же.
+- Бэкенд — NestJS, `apps/api`. Эндпоинты — `docs/backend/api.md`.
+- Типы контракта и подписи справочников — `@footpro/shared` (ADR 0005).
 - Клиент — `useApi()` (плагин `app/plugins/api.ts`, `baseURL = /api`, 403 обрабатывается централизованно).
-- `server/api/[...path].ts` проксирует `/api/**` на бэк (`NUXT_API_UPSTREAM`, по умолчанию `http://localhost:3000`). Браузер ходит на тот же origin — CORS на бэке не нужен, `Authorization` пробрасывается.
+- `server/api/[...path].ts` проксирует `/api/**` на бэк (`NUXT_API_UPSTREAM`, по умолчанию `http://localhost:3001`), путь не меняет (ADR 0006). Браузер ходит на тот же origin — CORS на бэке не нужен, `Authorization` пробрасывается.
 - `POST /bookings` принимает `startTime` ISO с оффсетом стадиона: `toStadiumIso(date, 'HH:mm')` → `2026-09-26T18:00:00+05:00`. Это склейка, а не конвертация пояса.
 - Ошибки брони: **409** — слот увели (штатно), **400/404** — слот уже начался или стадион/поле недоступны: обновить сетку, сохранить имя и телефон.
 
 ## Открытые вопросы
 
-Эти вещи не решены — не додумывай, спрашивай:
-
-1. Канал уведомлений (Telegram / WhatsApp) не выбран. В Казахстане WhatsApp распространён шире.
-2. Обновление статуса брони — сейчас polling раз в 15 с; нужен ли WebSocket/SSE на бэке.
-3. Нужна ли игроку самостоятельная отмена брони (сейчас — только менеджер; для публичной отмены понадобится эндпоинт и защита ссылки).
+Список — в `docs/tz.md`. Не додумывай, спрашивай.

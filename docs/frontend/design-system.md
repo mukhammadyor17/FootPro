@@ -119,14 +119,17 @@ export default defineAppConfig({
       primary: 'cta',        // главное действие — оранжевый
       secondary: 'brand',    // брендовый зелёный
       neutral: 'stone',      // текст, границы, фоны
-      success: 'slot-free',
-      warning: 'slot-pending',
-      error: 'slot-rejected',
-      info: 'slot-selected'
+      success: 'green',
+      warning: 'amber',
+      error: 'red',
+      info: 'sky'
     }
   }
 })
 ```
+
+Nuxt UI требует для статусных цветов полную шкалу 50–950, а `slot-*` — одиночные цвета. Поэтому здесь
+стандартные шкалы Tailwind, а точные оттенки `slot-*` зафиксированы через `--ui-*` в `main.css`.
 
 `primary` — именно оранжевый, а не зелёный: Nuxt UI красит им кнопки по умолчанию,
 ссылки и кольца фокуса, а главное действие в продукте оранжевое.
