@@ -32,9 +32,9 @@
 ```
 app/pages/
   (public)/    каталог, карточка стадиона, бронирование, статус брони — SSR, без авторизации
-  (auth)/      вход и регистрация менеджера
+  (auth)/      вход, регистрация, /password — смена пароля
   (manager)/   кабинет: /cabinet — брони, /cabinet/fields, /cabinet/stadium; роль stadium_manager
-  (admin)/     /admin — модерация стадионов, /admin/users — менеджеры; роль super_admin
+  (admin)/     /admin — сводка, applications, stadiums, bookings, users; роль super_admin
 ```
 
 Вход — httpOnly-cookie (ADR 0008): фронт токен не видит, `useAuthStore()` хранит только пользователя.

@@ -15,7 +15,7 @@ NestJS 11, TypeORM, PostgreSQL 17, CommonJS, Jest (ADR 0001 и 0004). Типы �
 ```
 core/        — конфиг, database module, guard-ы (включая RolesGuard), exception filter (не знает о бизнес-логике)
 shared/      — переиспользуемые DTO/decorators/enums между фичами (включая UserRole)
-features/    — бизнес-модули: auth, users, stadiums, fields, bookings, catalog, admin
+features/    — бизнес-модули: auth, users, stadiums, fields, bookings, catalog, applications, admin
 migrations/  — TypeORM миграции
 setup-app.ts — префикс /api, валидация, фильтр ошибок: общие для main.ts и e2e
 ```
@@ -63,7 +63,7 @@ setup-app.ts — префикс /api, валидация, фильтр ошиб�
 - Constraint покрывает только статусы `reserved` и `confirmed` — `expired`/`cancelled` не блокируют слот
 - Игроки не регистрируются — никаких `Player`-сущностей, только `customer_name` + `customer_phone` в самой брони
 - Маркетплейс: много `User` с ролью `stadium_manager`, каждый — 1:1 со своим `Stadium` (`managerId`, unique). Не проектировать обратно под "1 аккаунт = 1 стадион"
-- Не создавать лишние сущности сверх ERD (`users`, `stadiums`, `fields`, `bookings`) без явного обсуждения
+- Не создавать лишние сущности сверх ERD (`users`, `stadiums`, `fields`, `bookings`, `applications`) без явного обсуждения
 
 ## Роли и модерация
 
@@ -106,3 +106,5 @@ pnpm db:seed:super-admin  сид супер-админа
 - `@footpro/shared` — только `import type`: у пакета нет сборки (ADR 0005). Меняешь ответ публичного API или enum — меняй и контракт; совпадение проверяет `src/shared/contract.ts`
 - Новый e2e-тест настраивает приложение через `setupApp(app)`, пути — с `/api`
 - Лимит на эндпоинт — `@RateLimit('…')`, числа в `core/rate-limit` (ADR 0010). В e2e лимиты выключены, их проверяет `test/rate-limit.e2e-spec.ts`
+- `AdminService` не содержит бизнес-правил: вызывает методы сервисов фич без проверки владельца. Новое правило — в сервис фичи
+- С временным паролем закрыто всё, кроме `@AllowTemporaryPassword()` (ADR 0011)

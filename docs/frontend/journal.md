@@ -52,3 +52,12 @@
   и показывают срок ожидания.
   - Тёмная тема отключена (`ui.colorMode: false`): выбор темы, сохранённый в браузере другим проектом
     на `localhost:3000`, перебивал светлую, и текст становился белым на белом.
+
+## Полная админка
+
+- **Дата:** 28.12.2026.
+- **Сделано:**
+  - `/admin` — сводка; `/admin/applications`; `/admin/stadiums`, `/new`, `/:id`; `/admin/bookings`; `/admin/users`.
+  - `/partner` — заявка владельца; `/password` — смена пароля, обязательная после временного.
+  - Общие с кабинетом: `CabinetFieldList`, `CabinetStadiumForm`, `CabinetManualBookingModal`,
+    `useBookingActions` — адреса API передаются параметрами.
