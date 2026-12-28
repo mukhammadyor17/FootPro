@@ -9,7 +9,7 @@ Node 22, pnpm 11 (`corepack enable`), Docker — для Postgres.
 ```
 pnpm install
 cp apps/api/.env.example apps/api/.env
-pnpm db:up                                      # базы footpro и footpro_test, порт 5433
+pnpm db:up                                      # базы footpro и footpro_test, порт 55433
 pnpm db:migrate
 # в apps/api/.env задать SUPER_ADMIN_EMAIL и SUPER_ADMIN_PASSWORD, затем:
 pnpm --filter @footpro/api db:seed:super-admin

@@ -1,5 +1,5 @@
 # Локальная разработка: только Postgres. API и фронт запускаются через pnpm (см. CLAUDE.md, «Команды»).
-# Порт 5433 на хосте: 5432 обычно занят локальным Postgres или базой другого проекта.
+# Порт 55433 на хосте: 5432 и 5433 часто заняты локальным Postgres или базами других проектов.
 services:
   db:
     image: postgres:17-alpine
@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: footpro
       POSTGRES_DB: footpro
     ports:
-      - '5433:5432'
+      - '55433:5432'
     volumes:
       - footpro-db-data:/var/lib/postgresql/data
       # При первом запуске создаёт базу footpro_test для e2e-тестов

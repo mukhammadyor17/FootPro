@@ -5,7 +5,7 @@
  */
 export const e2eEnv: Record<string, string> = {
   DB_HOST: process.env.TEST_DB_HOST ?? 'localhost',
-  DB_PORT: process.env.TEST_DB_PORT ?? '5433',
+  DB_PORT: process.env.TEST_DB_PORT ?? '55433',
   DB_USER: process.env.TEST_DB_USER ?? 'footpro',
   DB_PASSWORD: process.env.TEST_DB_PASSWORD ?? 'footpro',
   DB_NAME: process.env.TEST_DB_NAME ?? 'footpro_test',

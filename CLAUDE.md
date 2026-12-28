@@ -53,7 +53,7 @@ docs             ТЗ, ADR, документация и журналы
 
 ```
 pnpm install       зависимости всего монорепо
-pnpm db:up         Postgres в Docker на порту 5433; pnpm db:down — остановить
+pnpm db:up         Postgres в Docker на порту 55433; pnpm db:down — остановить
 pnpm db:migrate    применить миграции
 pnpm dev           API и фронт вместе; отдельно — dev:api, dev:web
 pnpm build         сборка; отдельно — build:api, build:web

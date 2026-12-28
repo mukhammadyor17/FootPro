@@ -14,7 +14,7 @@ jobs:
           POSTGRES_PASSWORD: footpro
           POSTGRES_DB: footpro_test
         ports:
-          - 5433:5432
+          - 55433:5432
         options: >-
           --health-cmd "pg_isready -U footpro -d footpro_test"
           --health-interval 5s
