@@ -53,7 +53,8 @@ async function logout() {
             aria-label="FootPro — на сайт"
             class="tap flex items-center"
           >
-            <AppLogo />
+            <AppLogo class="hidden h-7 w-auto sm:block" />
+            <AppLogo variant="mark" class="h-7 w-auto sm:hidden" />
           </NuxtLink>
           <div class="flex items-center gap-5">
             <NuxtLink

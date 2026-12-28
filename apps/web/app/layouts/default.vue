@@ -8,7 +8,7 @@
           aria-label="FootPro — на главную"
           class="tap flex items-center"
         >
-          <AppLogo />
+          <AppLogo class="h-7 w-auto" />
         </NuxtLink>
         <NuxtLink
           to="/cabinet"

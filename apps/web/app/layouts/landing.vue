@@ -20,7 +20,7 @@ const links = [
           aria-label="FootPro — на главную"
           class="tap flex items-center"
         >
-          <AppLogo />
+          <AppLogo class="h-7 w-auto" />
         </NuxtLink>
         <nav class="flex items-center gap-5" aria-label="Разделы">
           <a
