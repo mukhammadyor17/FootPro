@@ -14,6 +14,9 @@ import { CreateBookingDto } from './dto/create-booking.dto';
 import { buildDaySlots, DaySlot } from './day-slots';
 import { Field } from '../fields/entities/field.entity';
 import { PublicBooking } from './types/public-booking.type';
+import type { Availability } from '@footpro/shared';
+import { ManagerBooking } from './types/manager-booking.type';
+import { ListBookingsDto } from './dto/list-bookings.dto';
 
 import {
   CLOSE_HOUR,
@@ -70,6 +73,112 @@ export class BookingsService {
     return this.bookingsRepository.save(booking);
   }
 
+  /** Бронь от менеджера: те же правила слота, но сразу confirmed. */
+  async createManual(
+    managerId: string,
+    dto: CreateBookingDto,
+    now = new Date(),
+  ): Promise<Booking> {
+    const fields = await this.fieldsService.findAllForManager(managerId);
+    const field = fields.find((f) => f.id === dto.fieldId && f.isActive);
+    if (!field) {
+      throw new NotFoundException('Field not found');
+    }
+
+    const startTime = new Date(dto.startTime);
+    this.assertBookableSlot(startTime, now);
+
+    return this.bookingsRepository.save(
+      this.bookingsRepository.create({
+        fieldId: field.id,
+        customerName: dto.customerName,
+        customerPhone: dto.customerPhone,
+        startTime,
+        endTime: new Date(startTime.getTime() + SLOT_DURATION_MS),
+        status: BookingStatus.CONFIRMED,
+        // Ждать подтверждения нечего, но колонка обязательна.
+        reservedUntil: now,
+        price: field.pricePerHour,
+      }),
+    );
+  }
+
+  /**
+   * Брони стадиона менеджера: за день или все, что ещё не закончились.
+   * Ждущие подтверждения — первыми, ближайшие к истечению сверху; остальные по времени игры.
+   */
+  async listForManager(
+    managerId: string,
+    query: ListBookingsDto,
+    now = new Date(),
+  ): Promise<ManagerBooking[]> {
+    const fields = await this.fieldsService.findAllForManager(managerId);
+    if (!fields.length) {
+      return [];
+    }
+    const fieldNames = new Map(fields.map((f) => [f.id, f.name]));
+
+    const bookings = await this.bookingsRepository.find({
+      where: {
+        fieldId: In([...fieldNames.keys()]),
+        ...(query.date
+          ? {
+              startTime: LessThan(stadiumDateTime(addDays(query.date, 1))),
+              endTime: MoreThan(stadiumDateTime(query.date)),
+            }
+          : { endTime: MoreThan(now) }),
+      },
+      order: { startTime: 'ASC' },
+    });
+
+    const items = bookings.map((booking): ManagerBooking => {
+      const start = toStadiumLocal(booking.startTime);
+      return {
+        id: booking.id,
+        status: this.actualStatus(booking, now),
+        field: { id: booking.fieldId, name: fieldNames.get(booking.fieldId)! },
+        date: start.date,
+        start: start.time,
+        end: toStadiumLocal(booking.endTime).time,
+        price: booking.price,
+        customerName: booking.customerName,
+        customerPhone: booking.customerPhone,
+        reservedUntil: booking.reservedUntil,
+        createdAt: booking.createdAt,
+      };
+    });
+
+    const wanted: string | undefined = query.status;
+    const matching = wanted
+      ? items.filter((item) => item.status === wanted)
+      : items;
+    const waiting: string = BookingStatus.RESERVED;
+    const isWaiting = (item: ManagerBooking) => item.status === waiting;
+    return [
+      ...matching
+        .filter(isWaiting)
+        .sort((a, b) => a.reservedUntil.getTime() - b.reservedUntil.getTime()),
+      ...matching.filter((item) => !isWaiting(item)),
+    ];
+  }
+
+  async getManagerAvailability(
+    managerId: string,
+    date: string,
+  ): Promise<Availability> {
+    const fields = (
+      await this.fieldsService.findAllForManager(managerId)
+    ).filter((f) => f.isActive);
+    const byField = (await this.getAvailability(fields, [date])).get(date);
+    return {
+      date,
+      fields: fields.map((f) => ({
+        fieldId: f.id,
+        slots: byField?.get(f.id) ?? [],
+      })),
+    };
+  }
+
   async getPublicById(id: string, now = new Date()): Promise<PublicBooking> {
     const booking = await this.bookingsRepository.findOneBy({ id });
     const field = booking
@@ -82,15 +191,10 @@ export class BookingsService {
       throw new NotFoundException('Booking not found');
     }
 
-    // Cron переводит просрочку раз в минуту; клиенту показываем фактическое состояние сразу.
-    const status = this.isOverdue(booking, now)
-      ? BookingStatus.EXPIRED
-      : booking.status;
-
     const start = toStadiumLocal(booking.startTime);
     return {
       id: booking.id,
-      status,
+      status: this.actualStatus(booking, now),
       stadium: {
         id: stadium.id,
         name: stadium.name,
@@ -237,6 +341,13 @@ export class BookingsService {
       },
       { status: BookingStatus.EXPIRED },
     );
+  }
+
+  /** Cron снимает просрочку раз в минуту; наружу отдаём фактическое состояние сразу. */
+  private actualStatus(booking: Booking, now: Date): BookingStatus {
+    return this.isOverdue(booking, now)
+      ? BookingStatus.EXPIRED
+      : booking.status;
   }
 
   private isOverdue(booking: Booking, now: Date): boolean {
