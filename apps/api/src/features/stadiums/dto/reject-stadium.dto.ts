@@ -1,13 +1,11 @@
 import type { RejectStadiumRequest } from '@footpro/shared';
 import { ApiProperty } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
 import { IsString, MaxLength, MinLength } from 'class-validator';
+import { Trim } from '../../../shared/decorators/trim.decorator';
 
 export class RejectStadiumDto implements RejectStadiumRequest {
   @ApiProperty({ example: 'Укажите точный адрес: по этому адресу поля нет' })
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Trim()
   @IsString()
   @MinLength(5)
   @MaxLength(500)

@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, Not, Repository } from 'typeorm';
+import { EntityManager, IsNull, Not, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserRole } from '../../shared/enums/user-role.enum';
@@ -48,6 +48,55 @@ export class UsersService {
       isSystem: true,
     });
     return this.usersRepository.save(user);
+  }
+
+  /** Менеджер от супер-админа: пароль временный. */
+  createManager(
+    data: Pick<User, 'email' | 'username' | 'passwordHash'>,
+    transaction?: EntityManager,
+  ): Promise<User> {
+    const repository = transaction?.getRepository(User) ?? this.usersRepository;
+    return repository.save(
+      repository.create({
+        ...data,
+        role: UserRole.STADIUM_MANAGER,
+        isSystem: false,
+        mustChangePassword: true,
+      }),
+    );
+  }
+
+  async updateManager(
+    id: string,
+    data: Partial<Pick<User, 'email' | 'username'>>,
+  ): Promise<User> {
+    const user = await this.findManagerById(id);
+    Object.assign(user, data);
+    return this.usersRepository.save(user);
+  }
+
+  /** Меняет пароль и завершает все прежние сессии. */
+  async setPassword(
+    user: User,
+    passwordHash: string,
+    { temporary }: { temporary: boolean },
+  ): Promise<User> {
+    user.passwordHash = passwordHash;
+    user.mustChangePassword = temporary;
+    user.sessionsValidFrom = new Date();
+    return this.usersRepository.save(user);
+  }
+
+  /** Супер-админа через управление менеджерами не изменить. */
+  async findManagerById(id: string): Promise<User> {
+    const user = await this.usersRepository.findOneBy({
+      id,
+      role: UserRole.STADIUM_MANAGER,
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
   }
 
   findManagers(): Promise<User[]> {

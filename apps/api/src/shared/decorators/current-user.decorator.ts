@@ -7,6 +7,7 @@ export interface CurrentUserPayload {
   email: string;
   username: string;
   role: UserRole;
+  mustChangePassword: boolean;
 }
 
 export const CurrentUser = createParamDecorator(

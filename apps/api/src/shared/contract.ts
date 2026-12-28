@@ -1,4 +1,5 @@
 import type {
+  ApplicationStatus as ApplicationStatusContract,
   BookingStatus as BookingStatusContract,
   CreatedBooking,
   District,
@@ -8,6 +9,7 @@ import type {
   StadiumStatus as StadiumStatusContract,
   UserRole as UserRoleContract,
 } from '@footpro/shared';
+import type { ApplicationStatus } from '../features/applications/entities/application-status.enum';
 import type { Booking } from '../features/bookings/entities/booking.entity';
 import type { BookingStatus } from '../features/bookings/entities/booking-status.enum';
 import type { Field } from '../features/fields/entities/field.entity';
@@ -31,6 +33,7 @@ export type ContractChecks = [
   Assert<Same<`${StadiumDistrict}`, District>>,
   Assert<Same<`${StadiumStatus}`, StadiumStatusContract>>,
   Assert<Same<`${UserRole}`, UserRoleContract>>,
+  Assert<Same<`${ApplicationStatus}`, ApplicationStatusContract>>,
   Assert<Stadium extends ManagerStadium ? true : false>,
   Assert<Field extends ManagerField ? true : false>,
   Assert<

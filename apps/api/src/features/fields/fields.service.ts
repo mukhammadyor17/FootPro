@@ -84,17 +84,28 @@ export class FieldsService {
   }
 
   async findAllForManager(managerId: string): Promise<Field[]> {
-    const stadiumId = await this.getOwnStadiumId(managerId);
+    return this.findAllByStadiumIds([await this.getOwnStadiumId(managerId)]);
+  }
+
+  /** Все поля, включая выключенные. */
+  findAllByStadiumIds(stadiumIds: string[]): Promise<Field[]> {
+    if (!stadiumIds.length) {
+      return Promise.resolve([]);
+    }
     return this.fieldsRepository.find({
-      where: { stadiumId },
+      where: { stadiumId: In(stadiumIds) },
       order: { createdAt: 'ASC' },
     });
   }
 
   async create(managerId: string, dto: CreateFieldDto): Promise<Field> {
-    const stadiumId = await this.getOwnStadiumId(managerId);
-    const field = this.fieldsRepository.create({ ...dto, stadiumId });
-    return this.fieldsRepository.save(field);
+    return this.createForStadium(await this.getOwnStadiumId(managerId), dto);
+  }
+
+  createForStadium(stadiumId: string, dto: CreateFieldDto): Promise<Field> {
+    return this.fieldsRepository.save(
+      this.fieldsRepository.create({ ...dto, stadiumId }),
+    );
   }
 
   private async findOwnField(
@@ -112,19 +123,33 @@ export class FieldsService {
     return field;
   }
 
+  async getById(fieldId: string): Promise<Field> {
+    const field = await this.findById(fieldId);
+    if (!field) {
+      throw new NotFoundException('Field not found');
+    }
+    return field;
+  }
+
   async update(
     managerId: string,
     fieldId: string,
     dto: UpdateFieldDto,
   ): Promise<Field> {
-    const field = await this.findOwnField(managerId, fieldId);
+    return this.updateField(await this.findOwnField(managerId, fieldId), dto);
+  }
+
+  async remove(managerId: string, fieldId: string): Promise<void> {
+    await this.removeField(await this.findOwnField(managerId, fieldId));
+  }
+
+  updateField(field: Field, dto: UpdateFieldDto): Promise<Field> {
     Object.assign(field, dto);
     return this.fieldsRepository.save(field);
   }
 
   /** Поле с бронями база удалить не даст (FK RESTRICT) → 409; его можно выключить. */
-  async remove(managerId: string, fieldId: string): Promise<void> {
-    const field = await this.findOwnField(managerId, fieldId);
+  async removeField(field: Field): Promise<void> {
     await this.fieldsRepository.remove(field);
   }
 }

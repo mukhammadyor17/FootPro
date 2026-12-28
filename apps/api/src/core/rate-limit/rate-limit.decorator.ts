@@ -11,6 +11,7 @@ export const RATE_LIMITS = {
   login: { limit: 5, ttl: MINUTE },
   register: { limit: 5, ttl: HOUR },
   booking: { limit: 10, ttl: HOUR },
+  application: { limit: 5, ttl: HOUR },
 } as const;
 
 /** Сверх лимита — 429 с заголовком Retry-After (секунды). */

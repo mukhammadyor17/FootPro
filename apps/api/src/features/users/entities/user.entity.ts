@@ -30,6 +30,14 @@ export class User {
   @Column({ type: 'timestamptz', nullable: true })
   blockedAt: Date | null;
 
+  /** Пароль выдал супер-админ: до смены кабинет закрыт. */
+  @Column({ default: false })
+  mustChangePassword: boolean;
+
+  /** Токены, выданные раньше, не действуют: сдвигается при смене и сбросе пароля. */
+  @Column({ type: 'timestamptz', nullable: true })
+  sessionsValidFrom: Date | null;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 }

@@ -80,6 +80,15 @@ export class BookingsService {
     now = new Date(),
   ): Promise<Booking> {
     const fields = await this.fieldsService.findAllForManager(managerId);
+    return this.createManualIn(fields, dto, now);
+  }
+
+  /** fields — поля, которыми вызывающий вправе распоряжаться. */
+  async createManualIn(
+    fields: Field[],
+    dto: CreateBookingDto,
+    now = new Date(),
+  ): Promise<Booking> {
     const field = fields.find((f) => f.id === dto.fieldId && f.isActive);
     if (!field) {
       throw new NotFoundException('Field not found');
@@ -112,7 +121,18 @@ export class BookingsService {
     query: ListBookingsDto,
     now = new Date(),
   ): Promise<ManagerBooking[]> {
-    const fields = await this.fieldsService.findAllForManager(managerId);
+    return this.listForFields(
+      await this.fieldsService.findAllForManager(managerId),
+      query,
+      now,
+    );
+  }
+
+  async listForFields(
+    fields: Field[],
+    query: Pick<ListBookingsDto, 'date' | 'status'>,
+    now = new Date(),
+  ): Promise<ManagerBooking[]> {
     if (!fields.length) {
       return [];
     }
@@ -166,9 +186,17 @@ export class BookingsService {
     managerId: string,
     date: string,
   ): Promise<Availability> {
-    const fields = (
-      await this.fieldsService.findAllForManager(managerId)
-    ).filter((f) => f.isActive);
+    return this.getActiveAvailability(
+      await this.fieldsService.findAllForManager(managerId),
+      date,
+    );
+  }
+
+  async getActiveAvailability(
+    allFields: Field[],
+    date: string,
+  ): Promise<Availability> {
+    const fields = allFields.filter((f) => f.isActive);
     const byField = (await this.getAvailability(fields, [date])).get(date);
     return {
       date,
@@ -218,8 +246,14 @@ export class BookingsService {
     bookingId: string,
     now = new Date(),
   ): Promise<Booking> {
-    const booking = await this.findOwnBooking(managerId, bookingId);
+    return this.confirmBooking(
+      await this.findOwnBooking(managerId, bookingId),
+      now,
+    );
+  }
 
+  /** Права на бронь проверяет вызывающий. */
+  async confirmBooking(booking: Booking, now = new Date()): Promise<Booking> {
     if (booking.status !== BookingStatus.RESERVED) {
       throw new ConflictException('Only reserved bookings can be confirmed');
     }
@@ -233,8 +267,11 @@ export class BookingsService {
   }
 
   async cancel(managerId: string, bookingId: string): Promise<Booking> {
-    const booking = await this.findOwnBooking(managerId, bookingId);
+    return this.cancelBooking(await this.findOwnBooking(managerId, bookingId));
+  }
 
+  /** Права на бронь проверяет вызывающий. */
+  async cancelBooking(booking: Booking): Promise<Booking> {
     if (
       booking.status !== BookingStatus.RESERVED &&
       booking.status !== BookingStatus.CONFIRMED
@@ -246,6 +283,14 @@ export class BookingsService {
 
     booking.status = BookingStatus.CANCELLED;
     return this.bookingsRepository.save(booking);
+  }
+
+  async getById(id: string): Promise<Booking> {
+    const booking = await this.bookingsRepository.findOneBy({ id });
+    if (!booking) {
+      throw new NotFoundException('Booking not found');
+    }
+    return booking;
   }
 
   async getSchedule(fieldId: string, date: string): Promise<ScheduleSlot[]> {

@@ -11,6 +11,7 @@ import {
 import type { AuthUser } from '@footpro/shared';
 import type { Response } from 'express';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { AllowTemporaryPassword } from '../../shared/decorators/allow-temporary-password.decorator';
 import { RateLimit } from '../../core/rate-limit/rate-limit.decorator';
 import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
 import {
@@ -22,6 +23,7 @@ import {
   SESSION_TTL_SECONDS,
   sessionCookieOptions,
 } from './session-cookie';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -45,11 +47,22 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const result = await this.authService.login(dto);
-    res.cookie(SESSION_COOKIE, result.access_token, {
-      ...sessionCookieOptions(),
-      maxAge: SESSION_TTL_SECONDS * 1000,
-    });
+    this.setSession(res, result.access_token);
     return result;
+  }
+
+  @Post('password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RateLimit('login')
+  @ApiBearerAuth()
+  @AllowTemporaryPassword()
+  @UseGuards(JwtAuthGuard)
+  async changePassword(
+    @CurrentUser() user: CurrentUserPayload,
+    @Body() dto: ChangePasswordDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    this.setSession(res, await this.authService.changePassword(user.id, dto));
   }
 
   @Post('logout')
@@ -59,9 +72,17 @@ export class AuthController {
   }
 
   @Get('me')
+  @AllowTemporaryPassword()
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   me(@CurrentUser() user: CurrentUserPayload): AuthUser {
     return user;
+  }
+
+  private setSession(res: Response, token: string): void {
+    res.cookie(SESSION_COOKIE, token, {
+      ...sessionCookieOptions(),
+      maxAge: SESSION_TTL_SECONDS * 1000,
+    });
   }
 }

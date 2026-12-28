@@ -7,6 +7,8 @@ import { readSessionCookie } from '../session-cookie';
 
 interface JwtPayload {
   sub: string;
+  /** Секунды */
+  iat: number;
 }
 
 @Injectable()
@@ -27,7 +29,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   /** Пользователь читается из базы: удалённый, заблокированный или сменивший роль теряет доступ сразу. */
   async validate(payload: JwtPayload): Promise<CurrentUserPayload> {
     const user = await this.usersService.findById(payload.sub);
-    if (!user || user.blockedAt) {
+    // iat округлён до секунд — округляем и границу.
+    const validFrom = Math.floor(
+      (user?.sessionsValidFrom?.getTime() ?? 0) / 1000,
+    );
+    if (!user || user.blockedAt || payload.iat < validFrom) {
       throw new UnauthorizedException();
     }
     return {
@@ -35,6 +41,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       email: user.email,
       username: user.username,
       role: user.role,
+      mustChangePassword: user.mustChangePassword,
     };
   }
 }

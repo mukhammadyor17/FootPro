@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Not, Repository } from 'typeorm';
+import { EntityManager, In, Not, Repository } from 'typeorm';
 import { Stadium } from './entities/stadium.entity';
 import { StadiumStatus } from './entities/stadium-status.enum';
 import { StadiumDistrict } from './entities/stadium-district.enum';
@@ -97,6 +97,40 @@ export class StadiumsService {
       status: StadiumStatus.PENDING,
     });
     return this.stadiumsRepository.save(stadium);
+  }
+
+  /** Стадион от супер-админа публикуется сразу. */
+  createApproved(
+    managerId: string,
+    dto: CreateStadiumDto,
+    approvedById: string,
+    transaction: EntityManager,
+  ): Promise<Stadium> {
+    const repository = transaction.getRepository(Stadium);
+    return repository.save(
+      repository.create({
+        ...dto,
+        managerId,
+        status: StadiumStatus.APPROVED,
+        approvedById,
+        approvedAt: new Date(),
+      }),
+    );
+  }
+
+  /** Правка супер-админом: статус не меняется даже при смене названия. */
+  async updateByAdmin(id: string, dto: UpdateStadiumDto): Promise<Stadium> {
+    const stadium = await this.getById(id);
+    Object.assign(stadium, dto);
+    return this.stadiumsRepository.save(stadium);
+  }
+
+  async getById(id: string): Promise<Stadium> {
+    const stadium = await this.findById(id);
+    if (!stadium) {
+      throw new NotFoundException('Stadium not found');
+    }
+    return stadium;
   }
 
   async updateForManager(
