@@ -66,7 +66,7 @@ const circle = Array.from({ length: 49 }, (_, i) => {
         </linearGradient>
         <radialGradient :id="id('lamp')">
           <stop offset="0" stop-color="white" stop-opacity="0.95" />
-          <stop offset="0.18" stop-color="white" stop-opacity="0.5" />
+          <stop offset="0.18" stop-color="white" stop-opacity="0.32" />
           <stop offset="1" stop-color="white" stop-opacity="0" />
         </radialGradient>
         <radialGradient :id="id('haze')">
@@ -178,7 +178,7 @@ const circle = Array.from({ length: 49 }, (_, i) => {
           :key="i"
           :cx="l.x"
           :cy="l.y"
-          :r="l.r * 9"
+          :r="l.r * 6.5"
         />
       </g>
       <g fill="white">
