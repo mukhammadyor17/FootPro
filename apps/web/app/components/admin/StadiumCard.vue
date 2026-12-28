@@ -12,7 +12,11 @@ defineEmits<{ approve: []; reject: [] }>();
     <StadiumPhoto :src="stadium.photoUrl" :alt="stadium.name" />
     <div class="flex flex-1 flex-col gap-3 p-4">
       <div>
-        <h2 class="text-lg font-bold">{{ stadium.name }}</h2>
+        <h2 class="text-lg font-bold">
+          <NuxtLink :to="`/admin/stadiums/${stadium.id}`" class="underline">{{
+            stadium.name
+          }}</NuxtLink>
+        </h2>
         <p class="text-sm text-stone-600">
           {{
             [

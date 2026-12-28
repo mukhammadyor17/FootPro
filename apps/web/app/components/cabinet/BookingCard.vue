@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import type { BookingStatus, ManagerBooking } from '@footpro/shared';
 
-const props = defineProps<{ booking: ManagerBooking; busy?: boolean }>();
+const props = defineProps<{
+  booking: ManagerBooking;
+  busy?: boolean;
+  /** В админке — чей это стадион. */
+  stadiumName?: string;
+}>();
 defineEmits<{ confirm: []; cancel: []; expired: [] }>();
 
 // Цвет + иконка + подпись: статус не кодируем одним цветом.
@@ -47,6 +52,7 @@ const closed = computed(
       closed && 'opacity-70',
     ]"
   >
+    <p v-if="stadiumName" class="mb-1 font-semibold">{{ stadiumName }}</p>
     <div class="flex items-start justify-between gap-3">
       <div>
         <p class="font-mono text-lg font-semibold">

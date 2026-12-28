@@ -8,7 +8,15 @@ import {
 import type { FormError } from '@nuxt/ui';
 
 /** field = null — новое поле. */
-const props = defineProps<{ field: ManagerField | null }>();
+const props = withDefaults(
+  defineProps<{
+    field: ManagerField | null;
+    /** Куда создавать; изменить и удалить — `${itemUrl}/:id`. */
+    createUrl?: string;
+    itemUrl?: string;
+  }>(),
+  { createUrl: '/fields', itemUrl: '/fields' }
+);
 const emit = defineEmits<{ saved: [] }>();
 const open = defineModel<boolean>('open', { required: true });
 const api = useApi();
@@ -72,20 +80,23 @@ async function run(request: () => Promise<unknown>, onConflict: string) {
 const save = () =>
   run(
     () =>
-      api(props.field ? `/fields/${props.field.id}` : '/fields', {
-        method: props.field ? 'PATCH' : 'POST',
-        body: {
-          name: state.name.trim(),
-          surface: state.surface,
-          capacity: Number(state.capacity),
-          pricePerHour: Number(state.pricePerHour),
-        } satisfies FieldInput,
-      }),
+      api(
+        props.field ? `${props.itemUrl}/${props.field.id}` : props.createUrl,
+        {
+          method: props.field ? 'PATCH' : 'POST',
+          body: {
+            name: state.name.trim(),
+            surface: state.surface,
+            capacity: Number(state.capacity),
+            pricePerHour: Number(state.pricePerHour),
+          } satisfies FieldInput,
+        }
+      ),
     'Не удалось сохранить'
   );
 const remove = () =>
   run(
-    () => api(`/fields/${props.field!.id}`, { method: 'DELETE' }),
+    () => api(`${props.itemUrl}/${props.field!.id}`, { method: 'DELETE' }),
     'У поля есть брони — его можно только выключить'
   );
 </script>

@@ -21,7 +21,12 @@ async function submit() {
   failed.value = '';
   try {
     await auth.login({ email: state.email.trim(), password: state.password });
-    if (auth.user) await navigateTo(homeFor(auth.user.role, route.query.next));
+    if (auth.user)
+      await navigateTo(
+        auth.user.mustChangePassword
+          ? '/password'
+          : homeFor(auth.user.role, route.query.next)
+      );
   } catch (e) {
     const status = errorStatus(e) ?? 0;
     failed.value =
@@ -87,7 +92,11 @@ async function submit() {
     <p class="mt-4 text-center text-sm text-stone-600">
       Ещё нет кабинета?
       <NuxtLink to="/register" class="font-semibold text-brand-600 underline"
-        >Разместить стадион</NuxtLink
+        >Создать самому</NuxtLink
+      >
+      или
+      <NuxtLink to="/partner" class="font-semibold text-brand-600 underline"
+        >оставить заявку</NuxtLink
       >
     </p>
   </UContainer>

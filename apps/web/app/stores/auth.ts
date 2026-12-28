@@ -1,4 +1,9 @@
-import type { AuthUser, LoginRequest, RegisterRequest } from '@footpro/shared';
+import type {
+  AuthUser,
+  ChangePasswordRequest,
+  LoginRequest,
+  RegisterRequest,
+} from '@footpro/shared';
 
 /** Кто вошёл. Сам токен — в httpOnly-cookie, фронт его не видит и не хранит. */
 export const useAuthStore = defineStore('auth', () => {
@@ -30,6 +35,12 @@ export const useAuthStore = defineStore('auth', () => {
     await login({ email: body.email, password: body.password });
   }
 
+  async function changePassword(body: ChangePasswordRequest) {
+    await api('/auth/password', { method: 'POST', body });
+    reset();
+    await load();
+  }
+
   async function logout() {
     await api('/auth/logout', { method: 'POST' });
     reset();
@@ -42,5 +53,5 @@ export const useAuthStore = defineStore('auth', () => {
     clearNuxtData((key) => key.startsWith('cabinet:'));
   }
 
-  return { user, load, login, register, logout, reset };
+  return { user, load, login, register, changePassword, logout, reset };
 });

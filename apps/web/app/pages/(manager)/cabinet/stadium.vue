@@ -1,13 +1,31 @@
 <script setup lang="ts">
+import type { StadiumInput } from '@footpro/shared';
+
 definePageMeta({ layout: 'cabinet', middleware: 'manager' });
 useSeoMeta({ title: 'Стадион', robots: 'noindex' });
 
+const api = useApi();
+const toast = useToast();
 const { data: stadium, error, refresh } = useMyStadium();
 
-async function onSaved() {
-  const created = !stadium.value;
+async function save(body: StadiumInput) {
+  const current = stadium.value;
+  const recheck = current?.status === 'approved' && body.name !== current.name;
+  await api(current ? '/stadiums/me' : '/stadiums', {
+    method: current ? 'PATCH' : 'POST',
+    body,
+  });
+  toast.add({
+    title: !current
+      ? 'Стадион отправлен на проверку'
+      : recheck
+        ? 'Сохранено. Новое название на проверке'
+        : 'Сохранено',
+    color: 'success',
+    icon: 'i-lucide-check',
+  });
   await refresh();
-  if (created) await navigateTo('/cabinet/fields');
+  if (!current) await navigateTo('/cabinet/fields');
 }
 </script>
 
@@ -38,7 +56,9 @@ async function onSaved() {
       <CabinetStadiumForm
         :key="stadium?.id ?? 'new'"
         :stadium="stadium"
-        @saved="onSaved"
+        :save="save"
+        :submit-label="stadium ? 'Сохранить' : 'Отправить на проверку'"
+        recheck-on-rename
       />
     </template>
   </UContainer>

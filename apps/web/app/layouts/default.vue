@@ -28,7 +28,9 @@
         class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"
       >
         <span>© {{ year }} FootPro · Шымкент</span>
-        <span>Бронь без регистрации, оплата на месте</span>
+        <NuxtLink to="/partner" class="tap flex items-center underline"
+          >Подключить стадион</NuxtLink
+        >
       </UContainer>
     </footer>
   </div>

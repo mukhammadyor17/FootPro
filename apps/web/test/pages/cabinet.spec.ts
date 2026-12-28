@@ -37,7 +37,13 @@ const makeBooking = (over: Partial<ManagerBooking> = {}): ManagerBooking => ({
 
 endpoint(calls, 'GET', '/api/auth/me', () =>
   loggedIn
-    ? { id: 'u1', email: 'm@m.kz', username: 'mgr', role: 'stadium_manager' }
+    ? {
+        id: 'u1',
+        email: 'm@m.kz',
+        username: 'mgr',
+        role: 'stadium_manager',
+        mustChangePassword: temporary,
+      }
     : fail(401)
 );
 endpoint(calls, 'POST', '/api/auth/login', () => {
@@ -46,6 +52,11 @@ endpoint(calls, 'POST', '/api/auth/login', () => {
   return {};
 });
 let loginStatus = 200;
+let temporary = false;
+endpoint(calls, 'POST', '/api/auth/password', () => {
+  temporary = false;
+  return {};
+});
 endpoint(calls, 'POST', '/api/auth/logout', () => {
   loggedIn = false;
   return {};
@@ -118,6 +129,7 @@ const sent = (method: string, url: string) =>
 beforeEach(() => {
   loggedIn = true;
   loginStatus = 200;
+  temporary = false;
   confirmStatus = 200;
   stadium = {
     id: 's1',
@@ -181,6 +193,25 @@ describe('вход', () => {
     await fill('input[type=password]', 'wrong');
     await click('Войти');
     expect(text()).toContain(message);
+  });
+
+  it('с временным паролем сначала просит придумать свой', async () => {
+    temporary = true;
+    await open('/cabinet');
+    await vi.waitFor(() => expect(text()).toContain('Придумайте свой пароль'));
+    expect(useRoute().path).toBe('/password');
+    await fill('input[name=current]', 'temp-password');
+    await fill('input[name=next]', 'my-password');
+    await fill('input[name=repeat]', 'my-passwor');
+    await click('Сменить пароль');
+    expect(text()).toContain('Пароли не совпадают');
+    await fill('input[name=repeat]', 'my-password');
+    await click('Сменить пароль');
+    expect(sent('POST', '/api/auth/password')[0]!.body).toEqual({
+      currentPassword: 'temp-password',
+      newPassword: 'my-password',
+    });
+    await vi.waitFor(() => expect(useRoute().path).toBe('/cabinet'));
   });
 
   it('после входа не уводит на чужой адрес', () => {

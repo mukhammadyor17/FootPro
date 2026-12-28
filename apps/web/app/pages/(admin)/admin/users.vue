@@ -26,6 +26,15 @@ const list = computed(() => {
   );
 });
 
+const route = useRoute();
+const editing = ref<AdminUser | null>(null);
+const modalOpen = ref(route.query.new === '1');
+function edit(user: AdminUser | null) {
+  editing.value = user;
+  modalOpen.value = true;
+}
+const issued = ref<{ email: string; password: string } | null>(null);
+
 const busyId = ref<string | null>(null);
 async function toggleBlock(user: AdminUser) {
   const block = !user.blockedAt;
@@ -57,7 +66,12 @@ async function toggleBlock(user: AdminUser) {
 
 <template>
   <UContainer class="py-6">
-    <h1 class="text-2xl font-extrabold">Менеджеры</h1>
+    <div class="flex items-center justify-between gap-3">
+      <h1 class="text-2xl font-extrabold">Менеджеры</h1>
+      <UButton icon="i-lucide-user-plus" class="tap" @click="edit(null)"
+        >Добавить</UButton
+      >
+    </div>
     <p class="mt-1 text-stone-600">
       Заблокированный менеджер не может войти, а его стадион скрыт из каталога.
       Уже созданные брони остаются.
@@ -89,11 +103,14 @@ async function toggleBlock(user: AdminUser) {
           <p class="font-semibold break-all">{{ u.email }}</p>
           <p class="text-sm text-stone-600">
             {{ u.username }} ·
-            {{
-              u.stadium
-                ? `«${u.stadium.name}», ${STATUS_LABELS[u.stadium.status]}`
-                : 'без стадиона'
-            }}
+            <template v-if="u.stadium">
+              <NuxtLink
+                :to="`/admin/stadiums/${u.stadium.id}`"
+                class="text-brand-600 underline"
+                >«{{ u.stadium.name }}»</NuxtLink
+              >, {{ STATUS_LABELS[u.stadium.status] }}
+            </template>
+            <template v-else>без стадиона</template>
           </p>
           <p
             v-if="u.blockedAt"
@@ -102,15 +119,37 @@ async function toggleBlock(user: AdminUser) {
             <UIcon name="i-lucide-lock" class="size-4" /> Заблокирован
           </p>
         </div>
-        <UButton
-          :color="u.blockedAt ? 'neutral' : 'error'"
-          variant="outline"
-          class="tap shrink-0 justify-center"
-          :disabled="busyId === u.id"
-          @click="toggleBlock(u)"
-          >{{ u.blockedAt ? 'Разблокировать' : 'Заблокировать' }}</UButton
-        >
+        <div class="flex flex-wrap gap-2">
+          <UButton
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-pencil"
+            class="tap"
+            :aria-label="`Изменить: ${u.email}`"
+            @click="edit(u)"
+            >Изменить</UButton
+          >
+          <UButton
+            :color="u.blockedAt ? 'neutral' : 'error'"
+            variant="outline"
+            class="tap shrink-0 justify-center"
+            :disabled="busyId === u.id"
+            @click="toggleBlock(u)"
+            >{{ u.blockedAt ? 'Разблокировать' : 'Заблокировать' }}</UButton
+          >
+        </div>
       </li>
     </ul>
+    <AdminUserModal
+      v-model:open="modalOpen"
+      :user="editing"
+      @saved="refresh()"
+      @password="issued = $event"
+    />
+    <AdminPasswordResult
+      :email="issued?.email ?? ''"
+      :password="issued?.password ?? null"
+      @close="issued = null"
+    />
   </UContainer>
 </template>

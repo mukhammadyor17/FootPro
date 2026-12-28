@@ -8,9 +8,22 @@ import {
 } from '@footpro/shared';
 import type { FormError } from '@nuxt/ui';
 
-const props = defineProps<{ stadium: ManagerStadium | null }>();
-const emit = defineEmits<{ saved: [] }>();
-const api = useApi();
+const props = withDefaults(
+  defineProps<{
+    stadium: Partial<ManagerStadium> | null;
+    /** Запрос делает страница; ошибку пробрасывает сюда. */
+    save: (body: StadiumInput) => Promise<unknown>;
+    submitLabel?: string;
+    /** Смена названия отправит стадион на проверку. */
+    recheckOnRename?: boolean;
+    errorText?: (status: number | undefined) => string | undefined;
+  }>(),
+  {
+    submitLabel: 'Сохранить',
+    recheckOnRename: false,
+    errorText: () => undefined,
+  }
+);
 const toast = useToast();
 
 const state = reactive({
@@ -28,6 +41,7 @@ const districts = [
 
 const willRecheck = computed(
   () =>
+    props.recheckOnRename &&
     props.stadium?.status === 'approved' &&
     state.name.trim() !== props.stadium.name
 );
@@ -51,39 +65,26 @@ function validate(s: typeof state): FormError[] {
 }
 
 const saving = ref(false);
-async function save() {
+async function submit() {
   saving.value = true;
-  const recheck = willRecheck.value;
   const digits = phoneDigits(state.phone);
   try {
-    await api(props.stadium ? '/stadiums/me' : '/stadiums', {
-      method: props.stadium ? 'PATCH' : 'POST',
-      body: {
-        name: state.name.trim(),
-        address: state.address.trim(),
-        district: state.district === 'none' ? null : state.district,
-        phone: digits ? `7${digits}` : null,
-        description: state.description.trim() || null,
-        photoUrl: state.photoUrl.trim() || null,
-      } satisfies StadiumInput,
+    await props.save({
+      name: state.name.trim(),
+      address: state.address.trim(),
+      district: state.district === 'none' ? null : state.district,
+      phone: digits ? `7${digits}` : null,
+      description: state.description.trim() || null,
+      photoUrl: state.photoUrl.trim() || null,
     });
-    toast.add({
-      title: !props.stadium
-        ? 'Стадион отправлен на проверку'
-        : recheck
-          ? 'Сохранено. Новое название на проверке'
-          : 'Сохранено',
-      color: 'success',
-      icon: 'i-lucide-check',
-    });
-    emit('saved');
   } catch (e) {
     toast.add({
       title: 'Не удалось сохранить',
       description:
-        errorStatus(e) === 400
+        props.errorText(errorStatus(e)) ??
+        (errorStatus(e) === 400
           ? 'Проверьте поля формы.'
-          : 'Попробуйте ещё раз.',
+          : 'Попробуйте ещё раз.'),
       color: 'error',
       icon: 'i-lucide-circle-x',
     });
@@ -98,8 +99,9 @@ async function save() {
     :state="state"
     :validate="validate"
     class="flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-4"
-    @submit="save"
+    @submit="submit"
   >
+    <slot />
     <UFormField label="Название" name="name" required>
       <UInput v-model="state.name" size="xl" class="w-full" />
     </UFormField>
@@ -164,7 +166,7 @@ async function save() {
       block
       :loading="saving"
       class="tap justify-center"
-      >{{ stadium ? 'Сохранить' : 'Отправить на проверку' }}</UButton
+      >{{ submitLabel }}</UButton
     >
   </UForm>
 </template>

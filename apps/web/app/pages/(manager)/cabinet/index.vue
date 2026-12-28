@@ -7,7 +7,6 @@ useSeoMeta({ title: 'Брони', robots: 'noindex' });
 const api = useApi();
 const route = useRoute();
 const router = useRouter();
-const toast = useToast();
 const today = todayInStadiumTz();
 
 const {
@@ -67,34 +66,7 @@ const dayList = computed(() =>
     .toSorted((a, b) => a.start.localeCompare(b.start))
 );
 
-const busyId = ref<string | null>(null);
-async function act(booking: ManagerBooking, action: 'confirm' | 'cancel') {
-  busyId.value = booking.id;
-  try {
-    await api(`/bookings/${booking.id}/${action}`, { method: 'PATCH' });
-    toast.add({
-      title:
-        action === 'confirm'
-          ? `${booking.start} — бронь подтверждена`
-          : `${booking.start} — слот снова свободен`,
-      color: action === 'confirm' ? 'success' : 'neutral',
-      icon: action === 'confirm' ? 'i-lucide-check' : 'i-lucide-ban',
-    });
-  } catch (e) {
-    const changed = [400, 404, 409].includes(errorStatus(e) ?? 0);
-    toast.add({
-      title: changed ? 'Статус брони уже изменился' : 'Не получилось',
-      description: changed
-        ? 'Срок ответа вышел, или бронь уже обработали. Список обновлён.'
-        : 'Проверьте связь и попробуйте ещё раз.',
-      color: changed ? 'warning' : 'error',
-      icon: changed ? 'i-lucide-timer-off' : 'i-lucide-circle-x',
-    });
-  } finally {
-    await refreshAll();
-    busyId.value = null;
-  }
-}
+const { busyId, act } = useBookingActions('/bookings', refreshAll);
 
 const manualOpen = ref(false);
 async function onCreated(createdDate: string) {

@@ -5,11 +5,20 @@ import type {
   ManagerField,
 } from '@footpro/shared';
 
-const props = defineProps<{
-  fields: ManagerField[];
-  today: string;
-  initialDate: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    fields: ManagerField[];
+    today: string;
+    initialDate: string;
+    /** Адреса API: у менеджера — свои поля, у админа — выбранный стадион. */
+    availabilityUrl?: string;
+    createUrl?: string;
+  }>(),
+  {
+    availabilityUrl: '/bookings/availability',
+    createUrl: '/bookings/manual',
+  }
+);
 const emit = defineEmits<{ created: [date: string] }>();
 const open = defineModel<boolean>('open', { required: true });
 
@@ -33,9 +42,9 @@ const {
   error,
   refresh,
 } = useAsyncData(
-  () => `cabinet:availability:${date.value}`,
+  () => `cabinet:availability:${props.availabilityUrl}:${date.value}`,
   () =>
-    api<Availability>('/bookings/availability', {
+    api<Availability>(props.availabilityUrl, {
       query: { date: date.value },
     }),
   { immediate: false, watch: [date] }
@@ -79,7 +88,7 @@ async function submit(
   saving.value = true;
   const start = selected.value.start;
   try {
-    await api('/bookings/manual', {
+    await api(props.createUrl, {
       method: 'POST',
       body: {
         fieldId: fieldId.value,

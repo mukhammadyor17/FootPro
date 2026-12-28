@@ -49,6 +49,7 @@ export default defineNuxtConfig({
   routeRules: {
     '/login': { ssr: false },
     '/register': { ssr: false },
+    '/password': { ssr: false },
     '/cabinet': { ssr: false },
     '/cabinet/**': { ssr: false },
     '/admin': { ssr: false },

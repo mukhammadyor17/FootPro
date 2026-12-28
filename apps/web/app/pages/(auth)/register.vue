@@ -112,6 +112,13 @@ async function submit() {
       >
     </UForm>
     <p class="mt-4 text-center text-sm text-stone-600">
+      Не хотите разбираться?
+      <NuxtLink to="/partner" class="font-semibold text-brand-600 underline"
+        >Оставьте заявку</NuxtLink
+      >
+      — мы всё настроим.
+    </p>
+    <p class="mt-2 text-center text-sm text-stone-600">
       Уже есть кабинет?
       <NuxtLink to="/login" class="font-semibold text-brand-600 underline"
         >Войти</NuxtLink
