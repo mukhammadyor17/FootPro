@@ -13,6 +13,8 @@ export type StadiumStatus = 'pending' | 'approved' | 'rejected';
 /** GET /stadiums/me */
 export interface ManagerStadium extends PublicStadium {
   status: StadiumStatus;
+  /** Причина последнего отклонения; стирается при одобрении. */
+  rejectionReason: string | null;
 }
 
 /** POST /stadiums, PATCH /stadiums/me. null — очистить поле. */

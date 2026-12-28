@@ -21,6 +21,7 @@ const stadium = (id: string): Stadium => ({
   status: StadiumStatus.APPROVED,
   approvedById: 'admin',
   approvedAt: new Date(),
+  rejectionReason: null,
   createdAt: new Date(),
 });
 

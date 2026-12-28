@@ -24,10 +24,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  /** Пользователь читается из базы: удалённый или сменивший роль теряет доступ сразу. */
+  /** Пользователь читается из базы: удалённый, заблокированный или сменивший роль теряет доступ сразу. */
   async validate(payload: JwtPayload): Promise<CurrentUserPayload> {
     const user = await this.usersService.findById(payload.sub);
-    if (!user) {
+    if (!user || user.blockedAt) {
       throw new UnauthorizedException();
     }
     return {

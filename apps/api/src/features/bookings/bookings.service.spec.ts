@@ -53,6 +53,7 @@ describe('BookingsService', () => {
     status: StadiumStatus.APPROVED,
     approvedById: null,
     approvedAt: null,
+    rejectionReason: null,
     createdAt: new Date(),
   };
 

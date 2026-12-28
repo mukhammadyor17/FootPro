@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './features/users/users.module';
+import { AdminModule } from './features/admin/admin.module';
 import { AuthModule } from './features/auth/auth.module';
 import { StadiumsModule } from './features/stadiums/stadiums.module';
 import { FieldsModule } from './features/fields/fields.module';
@@ -22,6 +23,7 @@ import { config } from '@/core/database/orm.config';
     StadiumsModule,
     FieldsModule,
     BookingsModule,
+    AdminModule,
     // Последним: его GET /stadiums/:id не должен перехватывать /stadiums/me
     CatalogModule,
   ],

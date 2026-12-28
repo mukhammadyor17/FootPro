@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserRole } from '../../shared/enums/user-role.enum';
@@ -47,6 +47,35 @@ export class UsersService {
       role: UserRole.SUPER_ADMIN,
       isSystem: true,
     });
+    return this.usersRepository.save(user);
+  }
+
+  findManagers(): Promise<User[]> {
+    return this.usersRepository.find({
+      where: { role: UserRole.STADIUM_MANAGER },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async findBlockedIds(): Promise<string[]> {
+    const users = await this.usersRepository.find({
+      select: { id: true },
+      where: { blockedAt: Not(IsNull()) },
+    });
+    return users.map((user) => user.id);
+  }
+
+  /** Повторная блокировка не меняет дату первой. */
+  async setBlocked(id: string, blocked: boolean): Promise<User> {
+    const user = await this.findById(id);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    if (user.isSystem) {
+      throw new ForbiddenException('Cannot block a system user');
+    }
+
+    user.blockedAt = blocked ? (user.blockedAt ?? new Date()) : null;
     return this.usersRepository.save(user);
   }
 

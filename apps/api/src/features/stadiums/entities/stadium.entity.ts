@@ -39,6 +39,10 @@ export class Stadium {
   @Column({ type: 'enum', enum: StadiumStatus, default: StadiumStatus.PENDING })
   status: StadiumStatus;
 
+  /** Причина последнего отклонения; стирается при одобрении. */
+  @Column({ type: 'text', nullable: true })
+  rejectionReason: string | null;
+
   @ForeignKey('User', { name: 'FK_stadiums_approvedBy', onDelete: 'SET NULL' })
   @Column({ type: 'uuid', nullable: true })
   approvedById: string | null;

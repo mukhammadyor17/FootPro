@@ -41,6 +41,22 @@ export class FieldsService {
     });
   }
 
+  /** Сколько полей у каждого стадиона, включая выключенные. */
+  async countByStadiumIds(stadiumIds: string[]): Promise<Map<string, number>> {
+    const counts = new Map<string, number>();
+    if (!stadiumIds.length) {
+      return counts;
+    }
+    const fields = await this.fieldsRepository.find({
+      select: { id: true, stadiumId: true },
+      where: { stadiumId: In(stadiumIds) },
+    });
+    for (const { stadiumId } of fields) {
+      counts.set(stadiumId, (counts.get(stadiumId) ?? 0) + 1);
+    }
+    return counts;
+  }
+
   /**
    * Поле, доступное публично: активное и принадлежит одобренному стадиону.
    * Для стадионов на модерации/отклонённых возвращает null.

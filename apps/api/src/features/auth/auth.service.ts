@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -53,6 +54,11 @@ export class AuthService {
     );
     if (!passwordMatches) {
       throw new UnauthorizedException('Invalid credentials');
+    }
+
+    // Только после верного пароля: иначе ответ выдал бы, что аккаунт существует.
+    if (user.blockedAt) {
+      throw new ForbiddenException('Account is blocked');
     }
 
     const accessToken = await this.jwtService.signAsync({

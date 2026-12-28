@@ -1,6 +1,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { StadiumsService } from './stadiums.service';
+import { UsersService } from '../users/users.service';
 import { Stadium } from './entities/stadium.entity';
 import { StadiumStatus } from './entities/stadium-status.enum';
 
@@ -20,6 +21,7 @@ describe('StadiumsService.updateForManager', () => {
     status: StadiumStatus.APPROVED,
     approvedById: 'admin-1',
     approvedAt: new Date('2026-12-01T00:00:00Z'),
+    rejectionReason: null,
     createdAt: new Date('2026-11-01T00:00:00Z'),
     ...overrides,
   });
@@ -29,7 +31,10 @@ describe('StadiumsService.updateForManager', () => {
       findOneBy: jest.fn(),
       save: jest.fn((stadium: Stadium) => Promise.resolve(stadium)),
     };
-    service = new StadiumsService(repository as unknown as Repository<Stadium>);
+    service = new StadiumsService(
+      repository as unknown as Repository<Stadium>,
+      {} as UsersService,
+    );
   });
 
   it('смена названия одобренного стадиона возвращает его на модерацию', async () => {
@@ -91,6 +96,7 @@ describe('StadiumsService.resubmitForManager', () => {
     };
     return new StadiumsService(
       repository as unknown as Repository<Stadium>,
+      {} as UsersService,
     ).resubmitForManager('manager-1');
   };
 

@@ -26,6 +26,10 @@ export class User {
   @Column({ default: false })
   isSystem: boolean;
 
+  /** Заблокированный менеджер не входит, его стадион скрыт из каталога. */
+  @Column({ type: 'timestamptz', nullable: true })
+  blockedAt: Date | null;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 }

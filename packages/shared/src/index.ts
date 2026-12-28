@@ -4,3 +4,4 @@ export * from './stadiums.js';
 export * from './bookings.js';
 export * from './auth.js';
 export * from './manager.js';
+export * from './admin.js';

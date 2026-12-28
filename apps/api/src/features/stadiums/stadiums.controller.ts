@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Param,
+  ParseUUIDPipe,
   Patch,
   Controller,
   HttpCode,
@@ -21,6 +22,7 @@ import {
 import { UserRole } from '../../shared/enums/user-role.enum';
 import { StadiumsService } from './stadiums.service';
 import { CreateStadiumDto } from './dto/create-stadium.dto';
+import { RejectStadiumDto } from './dto/reject-stadium.dto';
 import { UpdateStadiumDto } from './dto/update-stadium.dto';
 
 // Публичные GET /stadiums и GET /stadiums/:id — в CatalogController.
@@ -66,20 +68,26 @@ export class StadiumsController {
 
   @Patch(':id/approve')
   @Roles(UserRole.SUPER_ADMIN)
-  approve(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+  approve(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
     return this.stadiumsService.approve(id, user.id);
   }
 
   @Patch(':id/reject')
   @Roles(UserRole.SUPER_ADMIN)
-  reject(@Param('id') id: string) {
-    return this.stadiumsService.reject(id);
+  reject(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RejectStadiumDto,
+  ) {
+    return this.stadiumsService.reject(id, dto.reason);
   }
 
   @Get(':id/review')
   findForReview(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.stadiumsService.findByIdForReview(id, user);
   }

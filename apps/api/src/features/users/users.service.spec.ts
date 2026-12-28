@@ -19,6 +19,7 @@ describe('UsersService', () => {
     username: 'owner',
     passwordHash: 'hash',
     role: UserRole.STADIUM_MANAGER,
+    blockedAt: null,
     isSystem: false,
     createdAt: new Date(),
     ...overrides,
