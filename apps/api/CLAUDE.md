@@ -62,7 +62,7 @@ setup-app.ts — префикс /api, валидация, фильтр ошиб�
 - Роли: `super_admin` (ровно один, `isSystem: true`) и `stadium_manager` (много, создаются через `POST /auth/register`)
 - Публичная регистрация не может создать `super_admin` — только сид-скрипт `pnpm --filter @footpro/api db:seed:super-admin` (идемпотентный, email/пароль из `SUPER_ADMIN_EMAIL`/`SUPER_ADMIN_PASSWORD`)
 - `User.isSystem` защищает единственного супер-админа от удаления и смены `role`/`isSystem`: проверка в `UsersService` (основная) + DB-триггер `trg_protect_system_user` (страховка, не наоборот)
-- Стадион проходит модерацию: `status: pending → approved | rejected`. Создаёт менеджер (`pending`), одобряет/отклоняет только `super_admin` (`PATCH /stadiums/:id/approve|reject`). Публичный `GET /stadiums`/`GET /stadiums/:id` видят только `approved`
+- Стадион проходит модерацию: `status: pending → approved | rejected`. Создаёт менеджер (`pending`), одобряет/отклоняет только `super_admin` (`PATCH /stadiums/:id/approve|reject`). Публичный `GET /stadiums`/`GET /stadiums/:id` видят только `approved`. Смена названия одобренного стадиона возвращает его в `pending`; остальные поля — без модерации
 - Guard-ы применяются в порядке `@UseGuards(JwtAuthGuard, RolesGuard)` — `RolesGuard` читает `request.user.role`, который кладёт `JwtAuthGuard`/`JwtStrategy`, поэтому обязан идти вторым
 - Разделение проверок: роль (может ли вызывающий вообще делать это действие) — на уровне `RolesGuard`/`@Roles()`; владение конкретной записью (это его стадион или нет) — на уровне сервиса, не guard'а
 

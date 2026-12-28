@@ -90,6 +90,14 @@ export class StadiumsService {
       throw new NotFoundException('Stadium not found');
     }
 
+    // Супер-админ одобрял стадион под прежним названием — новое проверяется заново.
+    const renamed = dto.name !== undefined && dto.name !== stadium.name;
+    if (renamed && stadium.status === StadiumStatus.APPROVED) {
+      stadium.status = StadiumStatus.PENDING;
+      stadium.approvedById = null;
+      stadium.approvedAt = null;
+    }
+
     Object.assign(stadium, dto);
     return this.stadiumsRepository.save(stadium);
   }

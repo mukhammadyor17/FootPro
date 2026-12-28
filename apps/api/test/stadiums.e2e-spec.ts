@@ -163,4 +163,25 @@ describe('Stadiums (e2e) — moderation', () => {
     expect(response.status).toBe(200);
     expect((response.body as { id: string }).id).toBe(stadiumId);
   });
+
+  it('смена адреса не снимает стадион с публикации, смена названия — снимает', async () => {
+    const update = (dto: Record<string, string>) =>
+      request(app.getHttpServer())
+        .patch('/api/stadiums/me')
+        .set('Authorization', `Bearer ${managerAToken}`)
+        .send(dto);
+    const publicStatus = async () =>
+      (await request(app.getHttpServer()).get(`/api/stadiums/${stadiumId}`))
+        .status;
+
+    expect((await update({ address: 'New address' })).status).toBe(200);
+    expect(await publicStatus()).toBe(200);
+
+    const renamed = await update({ name: 'Renamed Arena' });
+    expect(renamed.body).toMatchObject({
+      status: 'pending',
+      approvedById: null,
+    });
+    expect(await publicStatus()).toBe(404);
+  });
 });

@@ -14,7 +14,7 @@
 | `GET /stadiums/:id/fields` | все | активные поля (фронт не использует) |
 | `GET /fields/:id/schedule?date=` | все | расписание поля (фронт не использует) |
 | `POST /stadiums` | менеджер | создать стадион, статус `pending` |
-| `GET /stadiums/me`, `PATCH /stadiums/me` | JWT | свой стадион |
+| `GET /stadiums/me`, `PATCH /stadiums/me` | JWT | свой стадион; смена названия возвращает на модерацию |
 | `GET /stadiums/:id/review` | владелец или супер-админ | стадион со служебными полями |
 | `PATCH /stadiums/:id/approve`, `/reject` | супер-админ | модерация |
 | `GET /fields`, `POST /fields` | JWT | поля своего стадиона |
