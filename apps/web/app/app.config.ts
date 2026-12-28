@@ -1,7 +1,7 @@
 export default defineAppConfig({
   // Фон главной и страниц входа. Пусто — рисованный стадион.
   // ⚠️ Сейчас стоит графика Лиги чемпионов УЕФА: до публичного запуска заменить (docs/tz.md).
-  backdrop: { photo: '/images/stadium.webp' },
+  backdrop: { photo: '/images/stadium.jpg' },
   ui: {
     colors: {
       primary: 'cta', // главное действие — оранжевый
