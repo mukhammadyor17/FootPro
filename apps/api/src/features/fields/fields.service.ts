@@ -69,7 +69,10 @@ export class FieldsService {
 
   async findAllForManager(managerId: string): Promise<Field[]> {
     const stadiumId = await this.getOwnStadiumId(managerId);
-    return this.fieldsRepository.findBy({ stadiumId });
+    return this.fieldsRepository.find({
+      where: { stadiumId },
+      order: { createdAt: 'ASC' },
+    });
   }
 
   async create(managerId: string, dto: CreateFieldDto): Promise<Field> {
@@ -103,6 +106,7 @@ export class FieldsService {
     return this.fieldsRepository.save(field);
   }
 
+  /** Поле с бронями база удалить не даст (FK RESTRICT) → 409; его можно выключить. */
   async remove(managerId: string, fieldId: string): Promise<void> {
     const field = await this.findOwnField(managerId, fieldId);
     await this.fieldsRepository.remove(field);

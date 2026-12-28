@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   UseGuards,
@@ -38,14 +39,17 @@ export class FieldsController {
   @Patch(':id')
   update(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateFieldDto,
   ) {
     return this.fieldsService.update(user.id, id, dto);
   }
 
   @Delete(':id')
-  remove(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+  remove(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
     return this.fieldsService.remove(user.id, id);
   }
 }

@@ -23,7 +23,7 @@ export class Booking {
   id: string;
 
   @Index('IDX_bookings_fieldId')
-  @ForeignKey('Field', { name: 'FK_bookings_field', onDelete: 'CASCADE' })
+  @ForeignKey('Field', { name: 'FK_bookings_field', onDelete: 'RESTRICT' })
   @Column({ type: 'uuid' })
   fieldId: string;
 

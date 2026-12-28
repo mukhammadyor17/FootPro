@@ -14,6 +14,8 @@ interface PostgresDriverError {
 const CONFLICT_CODES = new Set([
   '23505', // unique_violation
   '23P01', // exclusion_violation
+  '23503', // foreign_key_violation: на запись ещё ссылаются
+  '23001', // restrict_violation
 ]);
 
 @Catch(QueryFailedError)
@@ -25,7 +27,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (driverError?.code && CONFLICT_CODES.has(driverError.code)) {
       response.status(HttpStatus.CONFLICT).json({
         statusCode: HttpStatus.CONFLICT,
-        message: 'Conflicting record already exists',
+        message: 'Conflicts with an existing record',
       });
       return;
     }
