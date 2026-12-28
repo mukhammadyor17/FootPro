@@ -25,10 +25,10 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
-  // Тёмная тема заложена токенами, но включается позже (docs/frontend/design-system.md §10).
-  colorMode: {
-    preference: 'light',
-    fallback: 'light',
+  // Только светлая тема: тёмная не свёрстана (docs/frontend/design-system.md §10).
+  // Настройки preference: 'light' мало — её перебивает выбор темы, сохранённый в браузере.
+  ui: {
+    colorMode: false,
   },
 
   // API в dev слушает :3001.

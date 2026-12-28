@@ -107,14 +107,22 @@ const sorted = computed(() =>
       v-else-if="!sorted.length"
       class="mt-10"
       icon="i-lucide-map-pin-off"
-      title="В этом районе пока нет стадионов"
-      :actions="[
-        {
-          label: 'Показать все районы',
-          color: 'secondary',
-          onClick: () => setDistrict(null),
-        },
-      ]"
+      :title="
+        district
+          ? 'В этом районе пока нет стадионов'
+          : 'Стадионов пока нет — скоро появятся'
+      "
+      :actions="
+        district
+          ? [
+              {
+                label: 'Показать все районы',
+                color: 'secondary',
+                onClick: () => setDistrict(null),
+              },
+            ]
+          : []
+      "
     />
 
     <div v-else class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
