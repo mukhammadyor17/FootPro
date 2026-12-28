@@ -27,9 +27,11 @@ async function submit() {
     failed.value =
       status === 403
         ? 'Аккаунт заблокирован администратором FootPro'
-        : [400, 401].includes(status)
-          ? 'Неверный email или пароль'
-          : 'Не удалось войти. Попробуйте ещё раз.';
+        : status === 429
+          ? `Слишком много попыток входа. ${retryAfterText(e)}`
+          : [400, 401].includes(status)
+            ? 'Неверный email или пароль'
+            : 'Не удалось войти. Попробуйте ещё раз.';
   } finally {
     loading.value = false;
   }

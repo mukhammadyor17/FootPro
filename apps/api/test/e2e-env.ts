@@ -10,6 +10,9 @@ export const e2eEnv: Record<string, string> = {
   DB_PASSWORD: process.env.TEST_DB_PASSWORD ?? 'footpro',
   DB_NAME: process.env.TEST_DB_NAME ?? 'footpro_test',
   JWT_SECRET: 'e2e-secret-e2e-secret-e2e-secret',
+  // Лимиты проверяет rate-limit.e2e-spec, остальным тестам они мешают.
+  RATE_LIMIT_ENABLED: 'false',
+  TRUST_PROXY: '1',
 };
 
 if (!e2eEnv.DB_NAME.endsWith('_test')) {

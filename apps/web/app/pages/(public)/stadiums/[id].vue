@@ -156,6 +156,14 @@ async function book(
         color: 'warning',
         icon: 'i-lucide-calendar-x',
       });
+    } else if (status === 429) {
+      // Слот и форма остаются: можно подождать или позвонить на стадион.
+      toast.add({
+        title: 'Слишком много броней подряд',
+        description: `${retryAfterText(e)} Или позвоните на стадион.`,
+        color: 'warning',
+        icon: 'i-lucide-hand',
+      });
     } else {
       toast.add({
         title: 'Не удалось забронировать',

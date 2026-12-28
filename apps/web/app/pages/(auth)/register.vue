@@ -35,9 +35,11 @@ async function submit() {
     failed.value =
       status === 409
         ? 'Такой email или логин уже занят'
-        : status === 400
-          ? 'Проверьте email и пароль'
-          : 'Не удалось создать кабинет. Попробуйте ещё раз.';
+        : status === 429
+          ? `Слишком много попыток. ${retryAfterText(e)}`
+          : status === 400
+            ? 'Проверьте email и пароль'
+            : 'Не удалось создать кабинет. Попробуйте ещё раз.';
   } finally {
     loading.value = false;
   }

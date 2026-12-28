@@ -10,6 +10,7 @@ import { BookingsModule } from './features/bookings/bookings.module';
 import { HealthModule } from './core/health/health.module';
 import { CatalogModule } from './features/catalog/catalog.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { ScheduleModule } from '@nestjs/schedule';
 import { config } from '@/core/database/orm.config';
 
@@ -17,6 +18,11 @@ import { config } from '@/core/database/orm.config';
   imports: [
     TypeOrmModule.forRoot(config),
     ScheduleModule.forRoot(),
+    // Действует только там, где стоит @RateLimit(). Счётчики — в памяти процесса.
+    ThrottlerModule.forRoot({
+      throttlers: [{ limit: 100, ttl: 60_000 }],
+      skipIf: () => process.env.RATE_LIMIT_ENABLED === 'false',
+    }),
     HealthModule,
     UsersModule,
     AuthModule,

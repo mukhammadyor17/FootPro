@@ -11,6 +11,7 @@ import {
 import type { AuthUser } from '@footpro/shared';
 import type { Response } from 'express';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { RateLimit } from '../../core/rate-limit/rate-limit.decorator';
 import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
 import {
   CurrentUser,
@@ -31,11 +32,13 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
+  @RateLimit('register')
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
 
   @Post('login')
+  @RateLimit('login')
   @HttpCode(HttpStatus.OK)
   async login(
     @Body() dto: LoginDto,

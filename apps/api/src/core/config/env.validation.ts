@@ -1,7 +1,9 @@
 import { plainToInstance } from 'class-transformer';
 import {
+  IsIn,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Max,
   Min,
@@ -36,6 +38,15 @@ class EnvironmentVariables {
     message: 'JWT_SECRET must be at least 16 characters long',
   })
   JWT_SECRET: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  TRUST_PROXY?: number;
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  RATE_LIMIT_ENABLED?: string;
 }
 
 export function validateEnv(rawEnv: NodeJS.ProcessEnv): void {

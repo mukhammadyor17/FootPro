@@ -3,7 +3,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { flushPromises, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../app/app.vue';
-import { endpoint, fail, type Call } from '../helpers/api';
+import { endpoint, fail, tooMany, type Call } from '../helpers/api';
 
 // Публичная бронь глазами игрока: сетка → форма → экран статуса.
 const today = todayInStadiumTz();
@@ -46,7 +46,9 @@ endpoint(calls, 'GET', '/api/stadiums/s1/availability', (): Availability => ({
   ],
 }));
 let conflict = false;
-endpoint(calls, 'POST', '/api/bookings', () => {
+let limited = false;
+endpoint(calls, 'POST', '/api/bookings', (event) => {
+  if (limited) return tooMany(event, 170);
   taken = true;
   return conflict ? fail(409) : { id: 'b1', status: 'reserved' };
 });
@@ -87,6 +89,7 @@ let wrapper: VueWrapper;
 beforeEach(async () => {
   taken = false;
   conflict = false;
+  limited = false;
   calls.length = 0;
   clearNuxtData();
   wrapper = await mountSuspended(App, {
@@ -118,6 +121,15 @@ describe('бронь игрока', () => {
     await vi.waitFor(() => expect(text()).toContain('20:00 только что заняли'));
     el('[data-start="21:00"]').click();
     await vi.waitFor(() => expect(el('input[type=tel]')).toBeTruthy());
+    expect(el<HTMLInputElement>('input[type=tel]').value).toBe(
+      '+7 (701) 123-45-67'
+    );
+  });
+
+  it('лимит броней: говорит, сколько ждать, и не сбрасывает форму', async () => {
+    limited = true;
+    await book();
+    await vi.waitFor(() => expect(text()).toContain('Попробуйте через 3 мин'));
     expect(el<HTMLInputElement>('input[type=tel]').value).toBe(
       '+7 (701) 123-45-67'
     );

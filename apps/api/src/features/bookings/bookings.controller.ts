@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { RateLimit } from '../../core/rate-limit/rate-limit.decorator';
 import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
 import {
   CurrentUser,
@@ -25,6 +26,7 @@ export class BookingsController {
   constructor(private readonly bookingsService: BookingsService) {}
 
   @Post()
+  @RateLimit('booking')
   create(@Body() dto: CreateBookingDto) {
     return this.bookingsService.create(dto);
   }
